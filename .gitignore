@@ -3,6 +3,8 @@ demo_telegram/data.sqlite
 demo_telegram/respaldos/
 *.sqlite
 *.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
 
 # Estado local de ejecución
 demo_telegram/bot.lock
