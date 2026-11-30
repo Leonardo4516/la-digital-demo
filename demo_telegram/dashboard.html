@@ -1,0 +1,1745 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Digital Atención</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wine: #5B0E14;
+    --wine-deep: #430A0F;
+    --wine-ink: #F6E9EA;
+    --bg: #EDEFF2;
+    --surface: #FFFFFF;
+    --ink: #1C2233;
+    --muted: #5E6678;
+    --line: #D9DDE4;
+    --high: #C8323C;
+    --high-soft: #FBE7E8;
+    --med: #9A6413;
+    --med-soft: #FBF0DC;
+    --ok: #1F7A6B;
+    --ok-soft: #DDF1ED;
+    --focus: #2F6FED;
+    --radius-l: 14px;
+    --radius-s: 6px;
+    --font: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --wine: #4A0B10; --wine-deep: #33070B;
+      --bg: #15181F; --surface: #1E222B; --ink: #E8EAF0; --muted: #9AA1B0; --line: #2E3340;
+      --high: #F27A80; --high-soft: #3A1D21; --med: #E3B05C; --med-soft: #382C17; --ok: #5CC4B0; --ok-soft: #173430;
+      --focus: #7FA7FF;
+    }
+  }
+  :root[data-theme="dark"] {
+    --wine: #4A0B10; --wine-deep: #33070B;
+    --bg: #15181F; --surface: #1E222B; --ink: #E8EAF0; --muted: #9AA1B0; --line: #2E3340;
+    --high: #F27A80; --high-soft: #3A1D21; --med: #E3B05C; --med-soft: #382C17; --ok: #5CC4B0; --ok-soft: #173430;
+    --focus: #7FA7FF;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; overflow-x: clip; }
+  body { font-family: var(--font); font-size: 15px; line-height: 1.5; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Estructura ---------- */
+  .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; min-height: 100dvh; }
+
+  .rail { background: var(--wine); color: var(--wine-ink); display: flex; flex-direction: column; padding: 24px 16px 20px; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-y: auto; }
+  .brand { padding: 0 4px 26px; }
+  .brand-h { display: flex; align-items: center; gap: 12px; }
+  .brand-icon { width: 40px; height: 40px; flex-shrink: 0; display: inline-flex; border-radius: 11px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); transition: transform .15s ease-out; }
+  .brand-icon:hover { transform: scale(1.04); }
+  .brand-icon svg { width: 100%; height: 100%; display: block; border-radius: 11px; }
+  .brand b { display: block; font-size: 21px; font-weight: 800; font-stretch: 125%; letter-spacing: -.015em; line-height: 1.1; }
+  .brand span { display: block; margin-top: 3px; font-size: 12px; opacity: .72; }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav button { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; text-align: left; background: transparent; border: 0; border-radius: var(--radius-s); padding: 10px 10px; font-size: 15px; font-weight: 500; color: var(--wine-ink); cursor: pointer; opacity: .82; transition: background-color .15s ease-out, opacity .15s ease-out, transform .12s ease-out; }
+  .nav button:hover { background: rgba(255,255,255,.07); opacity: 1; }
+  .nav button:active { transform: scale(0.985); }
+  .nav button[aria-current="page"] { background: rgba(255,255,255,.13); opacity: 1; font-weight: 700; box-shadow: inset 3px 0 0 #fff; }
+  .nav .count { min-width: 24px; padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 700; text-align: center; background: rgba(255,255,255,.16); font-variant-numeric: tabular-nums; }
+  .nav .count.hot { background: #fff; color: var(--wine); }
+
+  .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 14px; padding: 16px 8px 0; font-size: 13px; }
+  .rail-foot h2 { margin: 0 0 6px; font-size: 13px; font-weight: 600; opacity: .72; }
+  .period { display: grid; grid-template-columns: repeat(3, 1fr); background: rgba(0,0,0,.22); border-radius: var(--radius-s); padding: 3px; }
+  .period button { border: 0; background: transparent; color: var(--wine-ink); padding: 6px 4px; border-radius: 4px; font-size: 13px; cursor: pointer; transition: background-color .15s ease-out, transform .12s ease-out; }
+  .period button:active { transform: scale(0.97); }
+  .period button[aria-pressed="true"] { background: var(--wine-ink); color: var(--wine-deep); font-weight: 700; }
+  .status { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #F27A80; flex: none; }
+  .dot.on { background: #6EE0C4; }
+  .refresh { background: transparent; border: 1px solid rgba(255,255,255,.3); color: var(--wine-ink); border-radius: var(--radius-s); padding: 7px 10px; cursor: pointer; font-size: 13px; text-align: left; transition: background-color .15s ease-out, transform .12s ease-out; }
+  .refresh:hover { background: rgba(255,255,255,.07); }
+  .refresh:active { transform: scale(0.98); }
+  .updated { opacity: .72; }
+
+  .mobilebar { display: none; }
+  .scrim { display: none; }
+  .content { min-width: 0; }
+
+  main { padding: 32px 36px 48px; min-width: 0; }
+  .view-h { max-width: 72ch; margin-bottom: 24px; }
+  .view-h h1 { margin: 0; font-size: 30px; font-weight: 800; font-stretch: 112%; letter-spacing: -.015em; line-height: 1.15; }
+  .lede { margin: 8px 0 0; font-size: 17px; color: var(--muted); }
+  .lede strong { color: var(--ink); font-weight: 700; }
+
+  .alert { margin: 0 0 20px; padding: 12px 14px; border-radius: var(--radius-s); background: var(--high-soft); color: var(--high); font-weight: 500; max-width: 72ch; }
+
+  /* ---------- Bandeja: turnero ---------- */
+  .queue-layout { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .queue-layout > * { min-width: 0; }
+
+  .next { display: block; width: 100%; text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 20px 22px 18px; position: relative; overflow: hidden; transition: border-color .15s ease-out, transform .12s ease-out; }
+  .next::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--high); }
+  .next.p2::before { background: var(--med); }
+  .next.sel { border-color: var(--ink); }
+  .next:active { transform: scale(0.99); }
+  .next-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .next-label { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .turn-big { font-size: 76px; line-height: .9; font-weight: 800; font-stretch: 125%; font-variant-numeric: tabular-nums; letter-spacing: -.03em; color: var(--wine); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .turn-big { color: var(--ink); } }
+  :root[data-theme="dark"] .turn-big { color: var(--ink); }
+  .next-name { margin: 14px 0 2px; font-size: 26px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+  .next-what { margin: 0; color: var(--muted); }
+  .next-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+  .line { list-style: none; margin: 12px 0 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; }
+  .line:empty { display: none; }
+  .line li + li { border-top: 1px solid var(--line); }
+  .turn { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; width: 100%; padding: 12px 16px; background: transparent; border: 0; text-align: left; cursor: pointer; transition: background-color .15s ease-out, transform .12s ease-out; }
+  .turn:hover { background: var(--bg); }
+  .turn:active { transform: scale(0.99); }
+  .turn.sel { background: var(--bg); box-shadow: inset 3px 0 0 var(--ink); }
+  .turn-n { font-size: 22px; font-weight: 800; font-stretch: 125%; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .turn-n.p1 { color: var(--high); }
+  .turn-n.p2 { color: var(--med); }
+  .turn-name { font-weight: 600; overflow-wrap: anywhere; }
+  .turn-what { display: block; font-size: 13px; color: var(--muted); }
+  .turn-wait { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .turn-wait.alerta { color: var(--med); font-weight: 600; }
+  .turn-wait.tarde { color: var(--high); font-weight: 600; }
+
+  .skipped { margin: 14px 4px 0; font-size: 14px; color: var(--muted); }
+
+  .chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; }
+  .chip.p1 { background: var(--high-soft); color: var(--high); }
+  .chip.p2 { background: var(--med-soft); color: var(--med); }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); }
+  .chip.plain { background: var(--bg); color: var(--muted); font-weight: 500; }
+
+  /* ---------- Bandeja: Tabs y Acciones ---------- */
+  .bandeja-tabs { display: flex; gap: 8px; margin-bottom: 20px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+  .bandeja-tab { display: inline-flex; align-items: center; gap: 8px; background: transparent; border: 1px solid transparent; border-radius: var(--radius-s); padding: 8px 14px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: color .15s ease-out, background-color .15s ease-out, border-color .15s ease-out, transform .12s ease-out; }
+  .bandeja-tab:hover { color: var(--ink); background: var(--bg); }
+  .bandeja-tab:active { transform: scale(0.98); }
+  .bandeja-tab.active { background: var(--surface); border-color: var(--line); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .bandeja-tab .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 12px; font-variant-numeric: tabular-nums; background: var(--bg); color: var(--muted); }
+  .bandeja-tab.active .badge { background: var(--wine); color: var(--wine-ink); }
+  .detail-actions { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .detail-actions h3 { margin: 0 0 10px; font-size: 14px; font-weight: 700; color: var(--muted); }
+
+  /* ---------- Detalle ---------- */
+  .detail { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 26px 28px; min-width: 0; }
+  .detail-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+  .detail-h h2 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+  .detail-h p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .detail section { padding-top: 20px; max-width: 72ch; }
+  .detail h3 { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .bubble { margin: 0; padding: 12px 16px; border-radius: 4px 14px 14px 14px; background: var(--bg); font-size: 16px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .summary { margin: 0; font-size: 16px; line-height: 1.6; }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 16px 24px; margin: 0; }
+  .facts div { min-width: 0; }
+  .facts dt { font-size: 13px; color: var(--muted); }
+  .facts dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+  .meter { height: 6px; margin-top: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--wine); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .meter i { background: var(--ok); } }
+  :root[data-theme="dark"] .meter i { background: var(--ok); }
+
+  .draft { margin: 0; padding: 14px 16px; border-radius: 14px 4px 14px 14px; border: 1.5px dashed var(--wine); background: var(--surface); font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .draft { border-color: var(--med); } }
+  :root[data-theme="dark"] .draft { border-color: var(--med); }
+  .hint { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+
+  .empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius-l); padding: 36px 28px; max-width: 60ch; }
+  .empty h2 { margin: 0 0 6px; font-size: 20px; }
+  .empty p { margin: 0; color: var(--muted); }
+
+  /* ---------- Créditos y solicitudes ---------- */
+  .drafts { display: grid; gap: 16px; max-width: 860px; }
+  .draft-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 20px 24px; min-width: 0; }
+  .draft-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .draft-card h2 { margin: 0; font-size: 20px; line-height: 1.2; }
+  .draft-card header p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .credit-summary { margin: 0 0 10px; font-size: 15px; line-height: 1.55; }
+  .credit-quote { margin: 0 0 14px; padding: 10px 14px; border-radius: 4px 12px 12px 12px; background: var(--bg); font-size: 14px; color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+  .credit-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--line); }
+  .credit-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+  .tg-link { color: var(--focus); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .linkish { background: none; border: 0; padding: 0; color: var(--focus); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: 14px; }
+
+  /* ---------- Solicitudes pendientes y horarios ---------- */
+  .pending-wrap { margin-bottom: 20px; }
+  .pending-wrap:empty { display: none; }
+  .pending-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+  .pending-item { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--med); border-radius: var(--radius-l); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .pending-item h3 { margin: 0; font-size: 16px; font-weight: 700; }
+  .pending-item p { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .slots-block { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .slots-block h3 { margin: 0 0 6px; font-size: 14px; font-weight: 700; color: var(--muted); }
+  .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; margin-top: 8px; }
+  .slot { padding: 7px 6px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: center; cursor: pointer; transition: border-color .15s ease-out, background-color .15s ease-out, transform .12s ease-out; }
+  .slot:hover:not(:disabled) { border-color: var(--ink); background: var(--bg); }
+  .slot:active:not(:disabled) { transform: scale(0.97); }
+  .slot.sel { background: var(--wine); color: var(--wine-ink); border-color: var(--wine); }
+  .slot:disabled { background: var(--bg); color: var(--muted); opacity: .55; text-decoration: line-through; cursor: not-allowed; }
+  .inline-panel { margin-top: 14px; padding: 14px 16px; border-radius: var(--radius-s); background: var(--bg); border: 1px solid var(--line); }
+
+  /* ---------- Calendario ---------- */
+  .cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+  .cal-layout > * { min-width: 0; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 20px 22px; min-width: 0; }
+  .cal-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .cal-head h2 { margin: 0; flex: 1; font-size: 20px; font-weight: 700; min-width: 140px; }
+  .btn { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-s); padding: 7px 12px; cursor: pointer; font-size: 14px; transition: border-color .15s ease-out, background-color .15s ease-out, transform .12s ease-out; }
+  .btn:hover:not(:disabled) { border-color: var(--ink); }
+  .btn:active:not(:disabled) { transform: scale(0.98); }
+  .btn.primary { background: var(--wine); color: var(--wine-ink); border-color: var(--wine); font-weight: 600; }
+  .btn.ok { background: var(--ok); color: #fff; border-color: var(--ok); font-weight: 600; }
+  .btn.danger { background: var(--high); color: #fff; border-color: var(--high); font-weight: 600; }
+  .btn.sm { padding: 5px 10px; font-size: 13px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .cal-dow { padding: 6px 8px; font-size: 12px; font-weight: 700; color: var(--muted); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .cal-cell { min-height: 104px; display: flex; flex-direction: column; gap: 4px; padding: 6px; text-align: left; background: var(--surface); border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); cursor: pointer; min-width: 0; }
+  .cal-cell:hover { background: var(--bg); }
+  .cal-cell.out { background: var(--bg); color: var(--muted); }
+  .cal-cell.out .num { color: var(--muted); }
+  .cal-cell.sel { box-shadow: inset 0 0 0 2px var(--ink); }
+  .cal-cell .num { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 999px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cal-cell.hoy .num { background: var(--wine); color: var(--wine-ink); }
+  .ev { display: block; padding: 2px 6px; border-radius: 4px; font-size: 12px; font-weight: 600; background: var(--med-soft); color: var(--med); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev.ok { background: var(--ok-soft); color: var(--ok); }
+  .ev.off { background: var(--bg); color: var(--muted); text-decoration: line-through; font-weight: 500; }
+  .more { font-size: 12px; color: var(--muted); }
+  .sin-fecha { margin-top: 18px; }
+  .sin-fecha h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+
+  .side h2 { margin: 0 0 4px; font-size: 18px; }
+  .side .sub { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+  .day-list { list-style: none; margin: 0; padding: 0; }
+  .day-list li + li { border-top: 1px solid var(--line); }
+  .day-item { display: grid; grid-template-columns: 52px 1fr; gap: 10px; width: 100%; padding: 10px 4px; background: transparent; border: 0; text-align: left; cursor: pointer; }
+  .day-item:hover { background: var(--bg); }
+  .day-item .h { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .day-item .w { min-width: 0; }
+  .day-item .w span { display: block; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .visit-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+  .visit-facts { margin: 0 0 14px; font-size: 14px; }
+  .visit-facts div { padding: 6px 0; border-top: 1px solid var(--line); }
+  .visit-facts dt { color: var(--muted); font-size: 13px; }
+  .visit-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .actions { display: grid; gap: 10px; margin-top: 12px; }
+  .actions label { font-size: 13px; color: var(--muted); display: grid; gap: 4px; }
+  .actions input, .actions textarea, .actions select { width: 100%; max-width: 100%; padding: 8px 10px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--surface); }
+  .actions textarea { min-height: 70px; resize: vertical; }
+  .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  .result { margin: 10px 0 0; font-size: 14px; }
+  .result.bad { color: var(--high); }
+  .result.good { color: var(--ok); }
+
+  /* ---------- Indicadores ---------- */
+  .ind-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .ind-col { display: grid; gap: 20px; min-width: 0; }
+  .card h2 { margin: 0 0 4px; font-size: 18px; }
+  .card > p.sub { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
+
+  .big-sentence { margin: 0; font-size: 22px; line-height: 1.35; font-weight: 600; }
+  .big-sentence b { font-size: 34px; font-weight: 800; font-stretch: 125%; font-variant-numeric: tabular-nums; color: var(--ok); }
+  .split-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: var(--line); margin: 16px 0 10px; }
+  .split-bar .a { background: var(--ok); }
+  .split-bar .h { background: var(--high); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  .numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-l); overflow: hidden; }
+  .numbers div { padding: 18px 20px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; }
+  .numbers div:nth-child(2n) { border-right: 0; }
+  .numbers div:nth-last-child(-n+2) { border-bottom: 0; }
+  .numbers dt { font-size: 14px; color: var(--muted); }
+  .numbers dd { margin: 4px 0 0; font-size: 30px; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+  .numbers dd small { font-size: 14px; font-weight: 600; color: var(--muted); font-stretch: 100%; }
+
+  .bar-row { display: grid; grid-template-columns: minmax(120px, 190px) 1fr 36px; gap: 14px; align-items: center; padding: 6px 0; }
+  .bar-row .track { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+  .bar-row .track i { display: block; height: 100%; border-radius: 999px; background: var(--ok); }
+  .bar-row.asesor .track i { background: var(--high); }
+  .bar-row span:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  .list-plain { list-style: none; margin: 0; padding: 0; }
+  .list-plain li { padding: 12px 0; border-top: 1px solid var(--line); }
+  .list-plain li:first-child { border-top: 0; padding-top: 0; }
+  .list-plain .who { font-weight: 600; overflow-wrap: anywhere; }
+  .list-plain .what { display: block; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+  .list-plain .msg { margin: 4px 0 0; font-size: 15px; overflow-wrap: anywhere; }
+  .list-plain .when { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .fine { margin: 12px 0 0; font-size: 13px; color: var(--muted); }
+
+  /* ---------- Pantallas medianas y divididas (tablet / split-screen) ---------- */
+  @media (max-width: 1240px) {
+    .app { grid-template-columns: 224px minmax(0, 1fr); }
+    main { padding: 28px 24px 44px; }
+  }
+  @media (max-width: 1180px) {
+    .queue-layout, .ind-grid, .cal-layout { grid-template-columns: 1fr; }
+  }
+
+  /* ---------- Celular: el menú lateral se abre desde la izquierda ---------- */
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .rail { position: fixed; inset: 0 auto 0 0; width: min(272px, 84vw); z-index: 20; transform: translateX(-100%); transition: transform .25s cubic-bezier(0.16, 1, 0.3, 1); }
+    .app.menu-open .rail { transform: none; }
+    .app.menu-open .scrim { display: block; position: fixed; inset: 0; background: rgba(10,12,18,.45); z-index: 10; }
+    .mobilebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 5; background: var(--wine); color: var(--wine-ink); padding: 10px 16px; }
+    .mobilebar button { background: transparent; border: 1px solid rgba(255,255,255,.3); border-radius: var(--radius-s); color: var(--wine-ink); padding: 6px 10px; cursor: pointer; transition: background-color .15s ease-out, transform .12s ease-out; }
+    .mobilebar button:active { transform: scale(0.97); }
+    .mobilebar-brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-stretch: 125%; font-size: 17px; }
+    .mobilebar-brand .brand-icon { width: 28px; height: 28px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .mobilebar-brand .brand-icon svg { border-radius: 8px; }
+    main { padding: 20px 16px 40px; }
+    .view-h h1 { font-size: 24px; }
+    .lede { font-size: 15px; }
+    .turn-big { font-size: 60px; }
+    .detail { padding: 20px 18px; }
+    .card { padding: 16px; }
+    .big-sentence { font-size: 19px; }
+    .cal-cell { min-height: 64px; padding: 4px; }
+    .ev { font-size: 11px; }
+    .cal-dow { font-size: 11px; padding: 4px; }
+  }
+  @media (max-width: 560px) {
+    .numbers { grid-template-columns: 1fr; }
+    .numbers div { border-right: 0; border-bottom: 1px solid var(--line); }
+    .numbers div:last-child { border-bottom: 0; }
+    .bar-row { grid-template-columns: 1fr auto; gap: 6px 12px; }
+    .bar-row .track { grid-column: 1 / -1; order: 3; }
+    .next { padding: 16px 18px; }
+    .next-name { font-size: 22px; }
+    .turn { grid-template-columns: 38px 1fr auto; gap: 10px; padding: 12px 14px; }
+  }
+  @media (max-width: 900px) {
+    .ger-grid { grid-template-columns: minmax(0, 1fr); }
+    .ger-tabla { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ger-fila { min-width: 640px; }
+    .temps { gap: 6px; }
+    .temp b { font-size: 24px; }
+    .ger-big b { font-size: 36px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .new { animation: none; }
+    .rail, .nav button, .period button, .refresh, .next, .turn, .btn, .mobilebar button { transition: none; }
+  }
+  /* ---------- Gerencia ---------- */
+  .ger-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+  .ger-wide { grid-column: 1 / -1; }
+  .ger-big { margin: 8px 0 14px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .ger-big b { font-size: 44px; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+  .ger-big span { color: var(--muted); }
+  .conv-bar { position: relative; height: 16px; border-radius: 999px; background: var(--line); margin: 6px 0 10px; }
+  .conv-bar i { display: block; height: 100%; border-radius: 999px; background: var(--med); }
+  .conv-bar i.ok { background: var(--ok); }
+  .conv-bar u { position: absolute; top: -4px; width: 2px; height: 24px; background: var(--muted); text-decoration: none; }
+  .conv-bar u.meta { background: var(--high); }
+  .temps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 12px; }
+  .temp { border-radius: var(--radius-s); padding: 12px; text-align: center; }
+  .temp b { display: block; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .temp span { font-size: 13px; }
+  .temp.caliente { background: var(--high-soft); color: var(--high); }
+  .temp.tibio { background: var(--med-soft); color: var(--med); }
+  .temp.frio { background: var(--bg); color: var(--muted); }
+  .ger-form { display: grid; gap: 12px; margin-top: 6px; }
+  .ger-form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  .ger-form input, .ger-form select, .costo-campana { padding: 8px 10px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--surface); width: 100%; }
+  .ger-tabla { display: grid; gap: 0; overflow-x: auto; }
+  .ger-fila { display: grid; grid-template-columns: minmax(120px, 1.4fr) repeat(3, minmax(70px, .7fr)) minmax(130px, 1fr) minmax(110px, 1fr); gap: 12px; align-items: center; padding: 10px 4px; border-top: 1px solid var(--line); min-width: 640px; }
+  .ger-cab { border-top: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="rail" id="rail" aria-label="Menú">
+    <div class="brand">
+      <div class="brand-h">
+        <span class="brand-icon" aria-label="Logo LD">
+          <svg viewBox="0 0 48 48" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1" y="1" width="46" height="46" rx="12" fill="url(#ld-bg-rail)" stroke="url(#ld-border-rail)" stroke-width="1.5"/>
+            <g fill="#FFFFFF">
+              <path d="M 10 14 H 14.8 V 29.2 H 22 V 34 H 10 Z"/>
+              <path fill-rule="evenodd" d="M 23.5 14 H 29.5 C 34.6 14 38 18.5 38 24 C 38 29.5 34.6 34 29.5 34 H 23.5 Z M 28.3 18.8 V 29.2 H 29.5 C 32 29.2 33.2 27 33.2 24 C 33.2 21 32 18.8 29.5 18.8 Z"/>
+            </g>
+            <defs>
+              <linearGradient id="ld-bg-rail" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8E1721"/>
+                <stop offset="100%" stop-color="#3D070B"/>
+              </linearGradient>
+              <linearGradient id="ld-border-rail" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <div>
+          <b>La Digital</b>
+          <span>Atención comercial, Cabecera</span>
+        </div>
+      </div>
+    </div>
+    <nav class="nav">
+      <button type="button" data-view="bandeja">Bandeja <span class="count" id="n-bandeja">0</span></button>
+      <button type="button" data-view="creditos">Créditos <span class="count" id="n-creditos">0</span></button>
+      <button type="button" data-view="calendario">Calendario <span class="count" id="n-calendario">0</span></button>
+      <button type="button" data-view="indicadores">Indicadores</button>
+      <button type="button" data-view="gerencia">Gerencia</button>
+    </nav>
+    <div class="rail-foot">
+      <div>
+        <h2 id="period-h">Periodo</h2>
+        <div class="period" role="group" aria-labelledby="period-h">
+          <button type="button" data-period="hoy">Hoy</button>
+          <button type="button" data-period="7d">7 días</button>
+          <button type="button" data-period="todo">Todo</button>
+        </div>
+      </div>
+      <div class="status"><span class="dot" id="bot-dot"></span><span id="bot-text">Revisando el bot…</span></div>
+      <button type="button" class="refresh" id="refresh">Actualizar ahora</button>
+      <span class="updated" id="updated"></span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="content">
+    <div class="mobilebar">
+      <button type="button" id="menu-btn" aria-controls="rail" aria-expanded="false">Menú</button>
+      <div class="mobilebar-brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1" y="1" width="46" height="46" rx="12" fill="url(#ld-bg-mob)" stroke="url(#ld-border-mob)" stroke-width="1.5"/>
+            <g fill="#FFFFFF">
+              <path d="M 10 14 H 14.8 V 29.2 H 22 V 34 H 10 Z"/>
+              <path fill-rule="evenodd" d="M 23.5 14 H 29.5 C 34.6 14 38 18.5 38 24 C 38 29.5 34.6 34 29.5 34 H 23.5 Z M 28.3 18.8 V 29.2 H 29.5 C 32 29.2 33.2 27 33.2 24 C 33.2 21 32 18.8 29.5 18.8 Z"/>
+            </g>
+            <defs>
+              <linearGradient id="ld-bg-mob" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8E1721"/>
+                <stop offset="100%" stop-color="#3D070B"/>
+              </linearGradient>
+              <linearGradient id="ld-border-mob" x1="0" y1="0" x2="0" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.10"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span>La Digital</span>
+      </div>
+    </div>
+    <main>
+      <p class="alert" id="error" role="alert" hidden></p>
+
+      <section id="view-bandeja" hidden>
+        <header class="view-h">
+          <h1>Bandeja de atención</h1>
+          <p class="lede" id="lede-bandeja"></p>
+        </header>
+        <div id="bandeja-body"></div>
+      </section>
+
+      <section id="view-creditos" hidden>
+        <header class="view-h">
+          <h1>Gestión de créditos</h1>
+          <p class="lede">Clientes que informaron crédito aprobado. Márcalos al contactarlos, agenda su entrega en el calendario o descártalos.</p>
+        </header>
+        <div id="creditos-body"></div>
+      </section>
+
+      <section id="view-calendario" hidden>
+        <header class="view-h">
+          <h1>Calendario de visitas</h1>
+          <p class="lede" id="lede-calendario"></p>
+        </header>
+        <div class="pending-wrap" id="cal-pendientes"></div>
+        <div class="cal-layout">
+          <div class="card">
+            <div class="cal-head">
+              <button type="button" class="btn" id="cal-prev" aria-label="Mes anterior">‹</button>
+              <h2 id="cal-titulo"></h2>
+              <button type="button" class="btn" id="cal-hoy">Hoy</button>
+              <button type="button" class="btn" id="cal-next" aria-label="Mes siguiente">›</button>
+            </div>
+            <div id="cal-grid"></div>
+            <div class="sin-fecha" id="cal-sin-fecha"></div>
+          </div>
+          <aside class="card side" id="cal-side" aria-live="polite"></aside>
+        </div>
+      </section>
+
+      <section id="view-gerencia" hidden>
+        <header class="view-h">
+          <h1>Gerencia</h1>
+          <p class="lede" id="lede-gerencia">Conversión contra la meta del 12 %, temperatura de los clientes y qué campañas venden.</p>
+        </header>
+        <div id="gerencia-body"></div>
+      </section>
+
+      <section id="view-indicadores" hidden>
+        <header class="view-h">
+          <h1>Indicadores</h1>
+          <p class="lede" id="lede-indicadores"></p>
+        </header>
+        <div id="indicadores-body"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const VIEWS = ["bandeja", "creditos", "calendario", "indicadores", "gerencia"];
+  const REFRESH_MS = 10000;
+  const PERIOD_TEXT = { hoy: "hoy", "7d": "en los últimos 7 días", todo: "en total" };
+
+  let board = null;
+  let selected = null;      // chat_id abierto en el detalle de la bandeja
+  let bandejaTab = "pendientes"; // "pendientes" | "atendidos"
+  let known = null;         // clientes ya vistos, para marcar los nuevos
+  let fresh = new Set();
+  let loading = false;
+  let period = "hoy";
+  try { period = localStorage.getItem("periodo") || "hoy"; } catch (e) {}
+  if (!PERIOD_TEXT[period]) period = "hoy";
+
+  // Calendario: mes visible, día elegido, hora elegida y visita abierta
+  const hoyDate = new Date();
+  let calMes = new Date(hoyDate.getFullYear(), hoyDate.getMonth(), 1);
+  let calDia = "";          // día elegido en el calendario; se fija abajo, cuando existe dayKey
+  let calHora = "";         // hora elegida ("HH:00") para confirmar o mover visita
+  let calCita = null;       // id de la visita abierta
+  let calModo = null;       // null | "horario" | "cancelar"
+  let calMsg = null;        // { texto, ok }
+
+  // Créditos: tarjeta con formulario abierto (agendar o descartar)
+  let credChat = null;
+  let credModo = null;      // null | "agendar" | "descartar"
+  let credDia = "";
+  let credHora = "";
+  let credMsg = null;       // { chat_id, texto, ok }
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const turnNo = i => String(i + 1).padStart(2, "0");
+  const pad = n => String(n).padStart(2, "0");
+  const prioChip = p => p === 1 ? '<span class="chip p1">Prioridad alta</span>' : p === 2 ? '<span class="chip p2">Prioridad media</span>' : '<span class="chip plain">Prioridad baja</span>';
+  const waitClass = s => s === "tarde" ? "p1" : s === "alerta" ? "p2" : "plain";
+  const capital = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  function dayKey(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+  calDia = dayKey(hoyDate);
+  function hourOf(iso) { return iso ? iso.slice(11, 16) : ""; }
+  function ago(epoch) {
+    const min = Math.max(0, Math.floor((Date.now() / 1000 - epoch) / 60));
+    if (min < 1) return "hace un momento";
+    if (min < 60) return `hace ${min} min`;
+    if (min < 1440) return `hace ${Math.floor(min / 60)} h`;
+    return `hace ${plural(Math.floor(min / 1440), "día", "días")}`;
+  }
+  const clock = epoch => new Date(epoch * 1000).toLocaleString("es-CO", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  function duration(min) {
+    if (min < 60) return `${min} min`;
+    const h = Math.floor(min / 60), m = min % 60;
+    return m ? `${h} h ${m} min` : `${h} h`;
+  }
+
+  // ---------- Navegación ----------
+  function currentView() {
+    const v = location.hash.slice(1);
+    return VIEWS.includes(v) ? v : "bandeja";
+  }
+  function showView() {
+    const v = currentView();
+    VIEWS.forEach(name => { $("view-" + name).hidden = name !== v; });
+    document.querySelectorAll(".nav button").forEach(b => {
+      if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+    });
+    closeMenu();
+  }
+  document.querySelector(".nav").addEventListener("click", e => {
+    const b = e.target.closest("button[data-view]");
+    if (b) location.hash = b.dataset.view;
+  });
+  window.addEventListener("hashchange", showView);
+
+  function openMenu() { $("app").classList.add("menu-open"); $("menu-btn").setAttribute("aria-expanded", "true"); }
+  function closeMenu() { $("app").classList.remove("menu-open"); $("menu-btn").setAttribute("aria-expanded", "false"); }
+  $("menu-btn").addEventListener("click", openMenu);
+  $("scrim").addEventListener("click", closeMenu);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+
+  function paintPeriod() {
+    document.querySelectorAll(".period button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.period === period)));
+  }
+  document.querySelector(".period").addEventListener("click", e => {
+    const b = e.target.closest("button[data-period]");
+    if (!b || b.dataset.period === period) return;
+    period = b.dataset.period;
+    try { localStorage.setItem("periodo", period); } catch (err) {}
+    paintPeriod();
+    known = null;  // al cambiar de periodo nada cuenta como nuevo
+    load();
+  });
+
+  // ---------- Bandeja ----------
+  function renderBandeja() {
+    const qPendientes = board.bandeja || [];
+    const qAtendidos = board.atendidos || [];
+    const i = board.indicadores;
+    const per = PERIOD_TEXT[board.periodo];
+
+    if (bandejaTab === "pendientes") {
+      $("lede-bandeja").innerHTML = qPendientes.length
+        ? `<strong>${plural(qPendientes.length, "cliente espera", "clientes esperan")}</strong> a un asesor. El asistente resolvió ${plural(i.automaticas, "consulta", "consultas")} ${per}.`
+        : `Nadie espera a un asesor ${per}. El asistente resolvió ${plural(i.automaticas, "consulta", "consultas")}.`;
+    } else {
+      $("lede-bandeja").innerHTML = qAtendidos.length
+        ? `<strong>${plural(qAtendidos.length, "caso atendido o resuelto", "casos atendidos o resueltos")}</strong> ${per}. Clientes con cita agendada, crédito gestionado o marcados como atendidos.`
+        : `No hay casos atendidos ${per}.`;
+    }
+
+    const tabsHtml = `
+      <div class="bandeja-tabs" role="tablist" aria-label="Filtro de bandeja">
+        <button type="button" class="bandeja-tab ${bandejaTab === 'pendientes' ? 'active' : ''}" data-band-tab="pendientes" role="tab" aria-selected="${bandejaTab === 'pendientes'}">
+          <span>En espera</span>
+          <span class="badge">${qPendientes.length}</span>
+        </button>
+        <button type="button" class="bandeja-tab ${bandejaTab === 'atendidos' ? 'active' : ''}" data-band-tab="atendidos" role="tab" aria-selected="${bandejaTab === 'atendidos'}">
+          <span>Atendidos y resueltos</span>
+          <span class="badge">${qAtendidos.length}</span>
+        </button>
+      </div>`;
+
+    const q = bandejaTab === "pendientes" ? qPendientes : qAtendidos;
+
+    if (!q.length) {
+      const msgVacio = bandejaTab === "pendientes"
+        ? `<h2>No hay clientes en espera</h2><p>Cuando alguien pida comprar, pregunte por un crédito o solicite atención, aparecerá aquí con su turno.</p>`
+        : `<h2>No hay casos atendidos en este periodo</h2><p>Aquí quedarán registrados los clientes que hayan sido atendidos por el asesor o que ya tengan citas agendadas.</p>`;
+
+      $("bandeja-body").innerHTML = `${tabsHtml}<div class="empty">${msgVacio}</div>`;
+      return;
+    }
+
+    if (!q.some(c => c.chat_id === selected)) selected = q[0].chat_id;
+
+    if (bandejaTab === "pendientes") {
+      const [first, ...rest] = q;
+      $("bandeja-body").innerHTML = `
+        ${tabsHtml}
+        <div class="queue-layout">
+          <div>
+            <button type="button" class="next p${first.prioridad} ${first.chat_id === selected ? "sel" : ""} ${fresh.has(first.chat_id) ? "new" : ""}" data-id="${esc(first.chat_id)}">
+              <div class="next-top"><span class="next-label">Siguiente turno</span><span class="turn-big">${turnNo(0)}</span></div>
+              <p class="next-name">${esc(first.cliente)}</p>
+              <p class="next-what">${esc(first.etiqueta)}, ${esc(first.producto || "producto sin identificar")}</p>
+              <div class="next-meta">${prioChip(first.prioridad)}${first.contacto_directo ? '<span class="chip p1">Contactar directo</span>' : ""}<span class="chip ${waitClass(first.semaforo)}">Espera ${duration(first.espera_min)}</span></div>
+            </button>
+            <ol class="line">${rest.map((c, k) => `
+              <li><button type="button" class="turn ${c.chat_id === selected ? "sel" : ""} ${fresh.has(c.chat_id) ? "new" : ""}" data-id="${esc(c.chat_id)}">
+                <span class="turn-n p${c.prioridad}" title="Prioridad ${c.prioridad === 1 ? "alta" : "media"}">${turnNo(k + 1)}</span>
+                <span><span class="turn-name">${esc(c.cliente)}</span><span class="turn-what">${esc(c.etiqueta)}${c.contacto_directo ? ", contactar directo" : ""}</span></span>
+                <span class="turn-wait ${c.semaforo}">${duration(c.espera_min)}</span>
+              </button></li>`).join("")}</ol>
+          </div>
+          <article class="detail" id="detail" aria-live="polite">${detailHtml(q.find(c => c.chat_id === selected), false)}</article>
+        </div>`;
+    } else {
+      $("bandeja-body").innerHTML = `
+        ${tabsHtml}
+        <div class="queue-layout">
+          <div>
+            <ol class="line">${q.map((c, k) => `
+              <li><button type="button" class="turn ${c.chat_id === selected ? "sel" : ""}" data-id="${esc(c.chat_id)}">
+                <span class="turn-n" style="font-size:16px; color:var(--ok);">✓</span>
+                <span><span class="turn-name">${esc(c.cliente)}</span><span class="turn-what">${esc(c.estado || c.etiqueta)}</span></span>
+                <span class="turn-wait">${clock(c.ultimo)}</span>
+              </button></li>`).join("")}</ol>
+          </div>
+          <article class="detail" id="detail" aria-live="polite">${detailHtml(q.find(c => c.chat_id === selected), true)}</article>
+        </div>`;
+    }
+  }
+
+  function skippedLine() {
+    const out = board.fuera_de_bandeja;
+    if (!out.length) return "";
+    const list = out.map(f => `${f.intencion === "otro" ? "sin intención clara" : f.etiqueta.toLowerCase()} (${f.total})`).join(", ");
+    return `<p class="skipped">Fuera de la bandeja, porque el asistente las resolvió o no pedían nada: ${esc(list)}.</p>`;
+  }
+
+  function detailHtml(c, esAtendido = false) {
+    if (!c) return '<p class="hint">Selecciona un cliente de la lista para ver el detalle.</p>';
+    const prob = c.probabilidad;
+    return `
+      <div class="detail-h">
+        <div>
+          <h2>${esc(c.cliente)}</h2>
+          <p>${c.usuario ? "@" + esc(c.usuario) + ", " : ""}${plural(c.mensajes, "mensaje", "mensajes")} en el periodo, el último ${clock(c.ultimo)}</p>
+        </div>
+        ${esAtendido ? '<span class="chip ok">✓ Atendido</span>' : prioChip(c.prioridad)}
+      </div>
+      <section>
+        <h3>Lo que escribió</h3>
+        <p class="bubble">${esc(c.mensaje)}</p>
+      </section>
+      <section>
+        <h3>Resumen para atenderlo</h3>
+        <p class="summary">${esc(c.resumen || "Sin resumen.")}</p>
+      </section>
+      <section>
+        <dl class="facts">
+          <div><dt>Quiere</dt><dd>${esc(c.etiqueta)}</dd></div>
+          <div><dt>Producto</dt><dd>${esc(c.producto || "Sin identificar")}</dd></div>
+          ${prob != null ? `<div><dt>Probabilidad de cierre</dt><dd>${prob} %</dd><div class="meter" role="img" aria-label="${prob} por ciento"><i style="width:${Math.min(100, Math.max(0, prob))}%"></i></div></div>` : ""}
+          ${c.tambien && c.tambien.length ? `<div><dt>También pidió</dt><dd>${c.tambien.map(esc).join(", ")}</dd></div>` : ""}
+        </dl>
+      </section>
+      <section>
+        <h3>Estado</h3>
+        <span class="chip ${esAtendido ? "ok" : (c.contacto_directo && c.credito_estado === "pendiente" ? "p2" : "ok")}">${esc(c.estado)}</span>
+        ${c.contacto_directo && !esAtendido ? `<p class="hint">La aprobación no se puede verificar desde el bot. Confírmala con la persona y gestiónala en la pestaña Créditos.</p>` : ""}
+        <p class="hint">${contactoHtml(c)}</p>
+      </section>
+      <section class="detail-actions">
+        <h3>Gestión del caso</h3>
+        <div class="row-btns">
+          ${esAtendido
+            ? `<button type="button" class="btn sm" data-bandeja-accion="reabrir" data-id="${esc(c.chat_id)}">↩ Reabrir a la bandeja</button>`
+            : `<button type="button" class="btn ok" data-bandeja-accion="atender" data-id="${esc(c.chat_id)}">✓ Marcar como atendido</button>
+               <button type="button" class="btn danger sm" data-bandeja-accion="descartar" data-id="${esc(c.chat_id)}">Descartar</button>`
+          }
+        </div>
+      </section>`;
+  }
+
+  function contactoHtml(c) {
+    if (c.usuario) {
+      const u = esc(c.usuario);
+      return `Contacto directo en Telegram: <a class="tg-link" href="https://t.me/${u}" target="_blank" rel="noopener noreferrer">@${u}</a>`;
+    }
+    return `Búscalo en Telegram por su nombre: <strong>${esc(c.cliente)}</strong>.`;
+  }
+
+  function fmtCorto(iso) {
+    if (!iso) return "sin fecha";
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} a las ${hourOf(iso)}`;
+  }
+
+  // ---------- Horarios disponibles por día ----------
+  function ocupacionHora(dia, horaStr, exceptoCitaId = null) {
+    const pref = `${dia}T${horaStr.slice(0, 2)}`;
+    return board.citas.filter(c =>
+      (c.estado === "por_confirmar" || c.estado === "confirmada") &&
+      c.id !== exceptoCitaId &&
+      c.cuando &&
+      c.cuando.slice(0, 13) === pref
+    ).length;
+  }
+
+  function cupoLibre(iso, exceptoCitaId = null) {
+    if (!iso || iso.length < 13) return false;
+    const cap = board.horarios?.capacidad ?? 1;
+    return ocupacionHora(iso.slice(0, 10), iso.slice(11, 16), exceptoCitaId) < cap;
+  }
+
+  function listaHorasDia(dia, exceptoCitaId = null) {
+    const ini = board.horarios?.inicio ?? 9;
+    const fin = board.horarios?.fin ?? 19;
+    const cap = board.horarios?.capacidad ?? 1;
+    const out = [];
+    for (let h = ini; h < fin; h++) {
+      const hora = `${pad(h)}:00`;
+      const libre = ocupacionHora(dia, hora, exceptoCitaId) < cap;
+      out.push({ hora, libre });
+    }
+    return out;
+  }
+
+  function primeraHoraLibre(dia, exceptoCitaId = null) {
+    const found = listaHorasDia(dia, exceptoCitaId).find(s => s.libre);
+    return found ? found.hora : "";
+  }
+
+  function slotsHtml(dia, selHora, exceptoCitaId = null, attr = "data-slot") {
+    const horas = listaHorasDia(dia, exceptoCitaId);
+    return `<div class="slots" role="group" aria-label="Horarios del día">${horas.map(s => `
+      <button type="button" class="slot ${s.libre && s.hora === selHora ? "sel" : ""}" ${attr}="${s.hora}" ${s.libre ? "" : 'disabled title="Horario ocupado"'}>${s.hora}</button>
+    `).join("")}</div>`;
+  }
+
+  $("view-bandeja").addEventListener("click", async e => {
+    const tabBtn = e.target.closest("[data-band-tab]");
+    if (tabBtn) {
+      bandejaTab = tabBtn.dataset.bandTab;
+      selected = null;
+      renderBandeja();
+      return;
+    }
+
+    const accionBtn = e.target.closest("[data-bandeja-accion]");
+    if (accionBtn) {
+      const accion = accionBtn.dataset.bandejaAccion;
+      const id = accionBtn.dataset.id;
+      accionBtn.disabled = true;
+      try {
+        const resp = await fetch("/api/bandeja/" + encodeURIComponent(id), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ accion })
+        });
+        if (!resp.ok) {
+          const errData = await resp.json();
+          alert(errData.error || "No se pudo actualizar el caso.");
+        } else {
+          await load();
+        }
+      } catch (err) {
+        alert("Error de conexión: " + (err.message || err));
+      }
+      return;
+    }
+
+    const b = e.target.closest("[data-id]");
+    if (!b) return;
+    selected = b.dataset.id;
+    fresh.clear();
+    renderBandeja();
+    if (window.matchMedia("(max-width: 900px)").matches) $("detail").scrollIntoView({ block: "start" });
+  });
+
+  // ---------- Gestión de créditos ----------
+  function chipCredito(c) {
+    if (c.credito_estado === "agendado") {
+      return `<span class="chip ok">Agendado${c.cita_cuando ? " · " + esc(fmtCorto(c.cita_cuando)) : ""}</span>`;
+    }
+    if (c.credito_estado === "contactado") return '<span class="chip p2">Contactado</span>';
+    return '<span class="chip p1">Por contactar</span>';
+  }
+
+  function renderCreditos() {
+    const cs = board.creditos || [];
+    if (!cs.length) {
+      $("creditos-body").innerHTML = `
+        <div class="empty">
+          <h2>No hay créditos activos en este periodo</h2>
+          <p>Cuando un cliente informe que le aprobaron el crédito, aparecerá aquí para marcar el contacto, agendar la entrega o descartarlo.</p>
+        </div>`;
+      return;
+    }
+    if (!credDia) credDia = dayKey(hoyDate);
+    const motivoPrevio = $("cred-motivo")?.value ?? "";
+
+    $("creditos-body").innerHTML = `<div class="drafts">${cs.map(c => {
+      const abierto = credChat === c.chat_id;
+      let panel = "";
+      if (abierto && credModo === "agendar") {
+        if (!credHora || !cupoLibre(`${credDia}T${credHora}`, c.cita_id)) {
+          credHora = primeraHoraLibre(credDia, c.cita_id);
+        }
+        panel = `
+          <div class="inline-panel">
+            <div class="actions" style="margin-top:0">
+              <label>Día de entrega o visita
+                <input type="date" id="cred-fecha" value="${esc(credDia)}">
+              </label>
+              <div>
+                <span style="font-size:13px;color:var(--muted)">Elige una hora disponible</span>
+                ${slotsHtml(credDia, credHora, c.cita_id, "data-cred-hora")}
+              </div>
+              <div class="row-btns">
+                <button type="button" class="btn primary" data-cred-accion="guardar-agenda" data-chat="${esc(c.chat_id)}" ${credHora ? "" : "disabled"}>Confirmar cita y avisar al cliente</button>
+                <button type="button" class="btn" data-cred-accion="cerrar" data-chat="${esc(c.chat_id)}">Cancelar</button>
+              </div>
+            </div>
+          </div>`;
+      } else if (abierto && credModo === "descartar") {
+        panel = `
+          <div class="inline-panel">
+            <div class="actions" style="margin-top:0">
+              <label>Motivo (opcional, uso interno)
+                <input type="text" id="cred-motivo" maxlength="200" placeholder="Ej.: no aprobó validación o desistió de la compra">
+              </label>
+              <div class="row-btns">
+                <button type="button" class="btn danger" data-cred-accion="guardar-descarte" data-chat="${esc(c.chat_id)}">Confirmar descarte</button>
+                <button type="button" class="btn" data-cred-accion="cerrar" data-chat="${esc(c.chat_id)}">Volver</button>
+              </div>
+            </div>
+          </div>`;
+      }
+      const feedback = credMsg && credMsg.chat_id === c.chat_id
+        ? `<p class="result ${credMsg.ok ? "good" : "bad"}" role="status">${esc(credMsg.texto)}</p>`
+        : "";
+
+      return `
+      <article class="draft-card">
+        <header>
+          <div>
+            <h2>${esc(c.cliente)}</h2>
+            <p>${esc(c.producto || "Producto sin identificar")} · escribió ${ago(c.ultimo)}</p>
+          </div>
+          ${chipCredito(c)}
+        </header>
+        ${c.resumen ? `<p class="credit-summary">${esc(c.resumen)}</p>` : ""}
+        <p class="credit-quote">“${esc(c.mensaje)}”</p>
+        <div class="row-btns">
+          ${c.credito_estado === "pendiente" ? `<button type="button" class="btn primary" data-cred-accion="contactar" data-chat="${esc(c.chat_id)}">Marcar como contactado</button>` : ""}
+          <button type="button" class="btn ${c.credito_estado !== "pendiente" ? "primary" : ""}" data-cred-accion="abrir-agendar" data-chat="${esc(c.chat_id)}">${c.credito_estado === "agendado" ? "Cambiar fecha" : "Agendar"}</button>
+          <button type="button" class="btn danger" data-cred-accion="abrir-descartar" data-chat="${esc(c.chat_id)}">Descartar</button>
+        </div>
+        ${panel}
+        ${feedback}
+        <div class="credit-foot" style="margin-top:14px">
+          <div class="credit-links">
+            <span>${contactoHtml(c)}</span>
+          </div>
+          <div class="credit-links">
+            ${c.cita_id ? `<button type="button" class="linkish" data-open-cita="${c.cita_id}">Ver en calendario</button>` : ""}
+            <button type="button" class="linkish" data-open="${esc(c.chat_id)}">Ver en la bandeja</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("")}</div>`;
+
+    if ($("cred-motivo") && motivoPrevio) $("cred-motivo").value = motivoPrevio;
+  }
+
+  async function postCredito(chatId, datos) {
+    const resp = await fetch("/api/creditos/" + encodeURIComponent(chatId), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.error || "No se pudo guardar el cambio.");
+    return data;
+  }
+
+  $("view-creditos").addEventListener("change", e => {
+    if (e.target.id === "cred-fecha" && e.target.value) {
+      credDia = e.target.value;
+      credHora = "";
+      renderCreditos();
+    }
+  });
+
+  $("view-creditos").addEventListener("click", async e => {
+    const openBandeja = e.target.closest("[data-open]");
+    if (openBandeja) {
+      selected = openBandeja.dataset.open;
+      location.hash = "bandeja";
+      renderBandeja();
+      return;
+    }
+    const openCita = e.target.closest("[data-open-cita]");
+    if (openCita) {
+      const c = citaPorId(Number(openCita.dataset.openCita));
+      if (c) {
+        calCita = c.id;
+        calModo = null;
+        calMsg = null;
+        if (c.cuando) {
+          calDia = c.cuando.slice(0, 10);
+          const d = new Date(calDia + "T12:00:00");
+          calMes = new Date(d.getFullYear(), d.getMonth(), 1);
+        }
+        location.hash = "calendario";
+        renderCalendario();
+      }
+      return;
+    }
+    const slotBtn = e.target.closest("[data-cred-hora]");
+    if (slotBtn && !slotBtn.disabled) {
+      credHora = slotBtn.dataset.credHora;
+      renderCreditos();
+      return;
+    }
+    const btn = e.target.closest("[data-cred-accion]");
+    if (!btn) return;
+    const chat = btn.dataset.chat;
+    const acc = btn.dataset.credAccion;
+    credMsg = null;
+
+    if (acc === "abrir-agendar") {
+      const item = (board.creditos || []).find(x => x.chat_id === chat);
+      credChat = chat;
+      credModo = "agendar";
+      credDia = item?.cita_cuando ? item.cita_cuando.slice(0, 10) : dayKey(hoyDate);
+      credHora = item?.cita_cuando ? item.cita_cuando.slice(11, 16) : primeraHoraLibre(credDia, item?.cita_id);
+      renderCreditos();
+      return;
+    }
+    if (acc === "abrir-descartar") {
+      credChat = chat;
+      credModo = "descartar";
+      renderCreditos();
+      return;
+    }
+    if (acc === "cerrar") {
+      credChat = null;
+      credModo = null;
+      renderCreditos();
+      return;
+    }
+
+    btn.disabled = true;
+    try {
+      if (acc === "contactar") {
+        const res = await postCredito(chat, { accion: "contactar" });
+        credMsg = { chat_id: chat, texto: res.mensaje, ok: true };
+      } else if (acc === "guardar-agenda") {
+        if (!credDia || !credHora) throw new Error("Elige día y hora disponibles.");
+        const res = await postCredito(chat, { accion: "agendar", cuando: `${credDia}T${credHora}` });
+        credMsg = { chat_id: chat, texto: res.mensaje, ok: true };
+        credChat = null;
+        credModo = null;
+      } else if (acc === "guardar-descarte") {
+        const motivo = $("cred-motivo")?.value.trim() || "";
+        await postCredito(chat, { accion: "descartar", motivo });
+        credChat = null;
+        credModo = null;
+      }
+      await load();
+    } catch (err) {
+      credMsg = { chat_id: chat, texto: err.message || String(err), ok: false };
+      btn.disabled = false;
+      renderCreditos();
+    }
+  });
+
+  // ---------- Calendario ----------
+  const citaPorId = id => board.citas.find(c => c.id === id);
+  const activa = c => c.estado !== "cancelada" && c.estado !== "ocupada";
+  let diaPendienteSel = null; // id de solicitud pendiente elegida desde la vista del día
+
+  function abrirCitaEnCalendario(c, modo = null) {
+    calCita = c.id;
+    calModo = modo;
+    calMsg = null;
+    if (c.cuando) {
+      calDia = c.cuando.slice(0, 10);
+      calHora = c.cuando.slice(11, 16);
+      const d = new Date(calDia + "T12:00:00");
+      calMes = new Date(d.getFullYear(), d.getMonth(), 1);
+    } else {
+      calHora = primeraHoraLibre(calDia, c.id);
+    }
+    renderCalendario();
+  }
+
+  function renderPendientesCalendario(pendientes) {
+    if (!pendientes.length) {
+      $("cal-pendientes").innerHTML = "";
+      return;
+    }
+    $("cal-pendientes").innerHTML = `
+      <div class="card">
+        <h2>Solicitudes de visita pendientes (${pendientes.length})</h2>
+        <p class="sub">Confirma la hora pedida o elige otro día y hora en el calendario. El cliente recibirá el aviso por Telegram automáticamente.</p>
+        <div class="pending-list">
+          ${pendientes.map(c => {
+            const libre = c.cuando && cupoLibre(c.cuando, c.id);
+            return `
+            <div class="pending-item">
+              <div>
+                <h3>${esc(c.cliente)}</h3>
+                <p>${esc(c.producto || "Producto sin identificar")} · ${c.cuando ? `pidió <strong>${esc(fmtCorto(c.cuando))}</strong>` : "<strong>sin fecha definida</strong>"}</p>
+              </div>
+              ${c.propuesta ? `<p>“${esc(c.propuesta)}”</p>` : ""}
+              <div class="row-btns">
+                ${libre ? `<button type="button" class="btn ok sm" data-pend-accion="confirmar" data-id="${c.id}">Confirmar ${hourOf(c.cuando)}</button>` : ""}
+                <button type="button" class="btn primary sm" data-pend-accion="elegir" data-id="${c.id}">${c.cuando ? "Cambiar fecha/hora" : "Asignar fecha y hora"}</button>
+                <button type="button" class="btn danger sm" data-pend-accion="cancelar" data-id="${c.id}">Cancelar</button>
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+  }
+
+  $("cal-pendientes").addEventListener("click", async e => {
+    const b = e.target.closest("[data-pend-accion]");
+    if (!b) return;
+    const c = citaPorId(Number(b.dataset.id));
+    if (!c) return;
+    const acc = b.dataset.pendAccion;
+    if (acc === "elegir") {
+      abrirCitaEnCalendario(c, "horario");
+      if (window.matchMedia("(max-width: 1180px)").matches) $("cal-side").scrollIntoView({ block: "start" });
+      return;
+    }
+    if (acc === "cancelar") {
+      abrirCitaEnCalendario(c, "cancelar");
+      if (window.matchMedia("(max-width: 1180px)").matches) $("cal-side").scrollIntoView({ block: "start" });
+      return;
+    }
+    if (acc === "confirmar") {
+      b.disabled = true;
+      try {
+        const res = await accionCita(c.id, { accion: "confirmar" });
+        calCita = c.id;
+        calModo = null;
+        calMsg = { texto: res.mensaje, ok: true };
+        if (c.cuando) calDia = c.cuando.slice(0, 10);
+        await load();
+      } catch (err) {
+        abrirCitaEnCalendario(c, "horario");
+        calMsg = { texto: err.message || String(err), ok: false };
+        renderCalendario();
+      }
+    }
+  });
+
+  function renderCalendario() {
+    const citas = board.citas;
+    const pendientes = citas.filter(c => c.estado === "por_confirmar");
+    const porConfirmar = pendientes.length;
+    $("n-calendario").textContent = porConfirmar;
+    $("n-calendario").classList.toggle("hot", porConfirmar > 0);
+    $("lede-calendario").innerHTML = porConfirmar
+      ? `<strong>${plural(porConfirmar, "solicitud de visita espera", "solicitudes de visita esperan")}</strong> confirmación desde este panel.`
+      : "Administra aquí todas las visitas. Haz clic en cualquier día para ver horarios libres, confirmar solicitudes, reprogramar o cancelar.";
+
+    renderPendientesCalendario(pendientes);
+
+    const year = calMes.getFullYear(), month = calMes.getMonth();
+    $("cal-titulo").textContent = capital(calMes.toLocaleDateString("es-CO", { month: "long", year: "numeric" }));
+
+    const primero = new Date(year, month, 1);
+    const offset = (primero.getDay() + 6) % 7;          // lunes = 0
+    const diasMes = new Date(year, month + 1, 0).getDate();
+    const celdas = Math.ceil((offset + diasMes) / 7) * 7;
+    const hoy = dayKey(hoyDate);
+    const porDia = new Map();
+    citas.filter(c => c.cuando).forEach(c => {
+      const k = c.cuando.slice(0, 10);
+      if (!porDia.has(k)) porDia.set(k, []);
+      porDia.get(k).push(c);
+    });
+
+    const dows = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+    let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
+    for (let n = 0; n < celdas; n++) {
+      const fecha = new Date(year, month, 1 - offset + n);
+      const key = dayKey(fecha);
+      const lista = (porDia.get(key) || []).slice().sort((a, b) => a.cuando.localeCompare(b.cuando));
+      const clases = ["cal-cell"];
+      if (fecha.getMonth() !== month) clases.push("out");
+      if (key === hoy) clases.push("hoy");
+      if (key === calDia) clases.push("sel");
+      const chips = lista.slice(0, 2).map(c => {
+        const estado = !activa(c) ? "off" : c.estado === "confirmada" ? "ok" : "";
+        return `<span class="ev ${estado}" data-cita="${c.id}">${hourOf(c.cuando)} ${esc(c.cliente)}</span>`;
+      }).join("");
+      const mas = lista.length > 2 ? `<span class="more">+${lista.length - 2} más</span>` : "";
+      html += `<button type="button" class="${clases.join(" ")}" data-dia="${key}" aria-label="${fecha.getDate()} de ${fecha.toLocaleDateString("es-CO", { month: "long" })}">
+        <span class="num">${fecha.getDate()}</span>${chips}${mas}</button>`;
+    }
+    $("cal-grid").innerHTML = `<div class="cal-grid">${html}</div>`;
+
+    const sinFecha = citas.filter(c => !c.cuando && c.estado === "por_confirmar");
+    $("cal-sin-fecha").innerHTML = sinFecha.length
+      ? `<h3>Sin fecha definida</h3><ul class="day-list">${sinFecha.map(c => `
+          <li><button type="button" class="day-item" data-cita="${c.id}"><span class="h">—</span><span class="w"><span class="turn-name">${esc(c.cliente)}</span><span>${esc(c.producto || "Producto sin identificar")} · Clic para asignar día y hora</span></span></button></li>`).join("")}</ul>`
+      : "";
+
+    renderSide();
+  }
+
+  function renderSide() {
+    const cita = calCita !== null ? citaPorId(calCita) : null;
+    if (cita) return renderVisita(cita);
+    const dia = calDia;
+    const lista = board.citas.filter(c => c.cuando && c.cuando.slice(0, 10) === dia)
+      .sort((a, b) => a.cuando.localeCompare(b.cuando));
+    const pendientes = board.citas.filter(c => c.estado === "por_confirmar");
+    if (pendientes.length && !pendientes.some(p => p.id === diaPendienteSel)) {
+      diaPendienteSel = pendientes[0].id;
+    }
+    if (!calHora || !cupoLibre(`${dia}T${calHora}`, diaPendienteSel)) {
+      calHora = primeraHoraLibre(dia, diaPendienteSel);
+    }
+
+    const titulo = new Date(dia + "T12:00:00").toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+    const msg = calMsg ? `<p class="result ${calMsg.ok ? "good" : "bad"}" role="status">${esc(calMsg.texto)}</p>` : "";
+
+    $("cal-side").innerHTML = `
+      <h2>${esc(capital(titulo))}</h2>
+      <p class="sub">${plural(lista.length, "visita registrada", "visitas registradas")} este día</p>
+      ${lista.length ? `<ul class="day-list">${lista.map(c => `
+        <li><button type="button" class="day-item" data-cita="${c.id}">
+          <span class="h">${hourOf(c.cuando)}</span>
+          <span class="w"><span class="turn-name">${esc(c.cliente)}</span><span>${esc(c.producto || "Producto sin identificar")} · ${esc(estadoTexto(c))}</span></span>
+        </button></li>`).join("")}</ul>`
+        : `<p class="hint">No hay visitas agendadas este día.</p>`}
+      <div class="slots-block">
+        <h3>Horarios disponibles del día</h3>
+        ${slotsHtml(dia, pendientes.length ? calHora : "", pendientes.length ? diaPendienteSel : null, "data-dia-hora")}
+        ${pendientes.length ? `
+          <div class="actions">
+            <label>Asignar horario elegido a solicitud pendiente
+              <select id="sel-pendiente-dia">
+                ${pendientes.map(p => `<option value="${p.id}" ${p.id === diaPendienteSel ? "selected" : ""}>${esc(p.cliente)} — ${esc(p.producto || "Sin producto")}</option>`).join("")}
+              </select>
+            </label>
+            <button type="button" class="btn ok" data-accion="confirmar-en-dia" ${calHora ? "" : "disabled"}>Confirmar el ${pad(new Date(dia + "T12:00:00").getDate())}/${pad(new Date(dia + "T12:00:00").getMonth() + 1)} a las ${calHora || "--:--"}</button>
+          </div>` : `<p class="hint">Toca cualquier visita para reprogramarla o cancelarla.</p>`}
+      </div>
+      ${msg}`;
+  }
+
+  function estadoTexto(c) {
+    if (c.estado === "ocupada") return "Horario ocupado";
+    return c.estado === "cancelada" ? "Cancelada" : c.estado === "confirmada" ? "Confirmada" : "Por confirmar";
+  }
+
+  function renderVisita(c) {
+    const activaCita = activa(c);
+    const cuando = c.cuando ? `${new Date(c.cuando).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" })}, ${hourOf(c.cuando)}` : "Por definir";
+    const chipClase = !activaCita ? "plain" : c.estado === "confirmada" ? "ok" : "p2";
+    const necesitaHorario = activaCita && (calModo === "horario" || (c.estado === "por_confirmar" && !c.cuando && calModo === null));
+
+    if (necesitaHorario && (!calHora || !cupoLibre(`${calDia}T${calHora}`, c.id))) {
+      calHora = primeraHoraLibre(calDia, c.id);
+    }
+
+    let acciones = "";
+    if (!activaCita) {
+      acciones = `<p class="hint">${c.estado === "ocupada" ? "Solicitud rechazada automáticamente porque ese horario estaba lleno." : "Esta visita está cancelada."}</p>`;
+    } else if (necesitaHorario) {
+      const esConfirmar = c.estado === "por_confirmar";
+      acciones = `
+        <form class="actions" id="form-accion">
+          <label>Fecha (también puedes tocar un día en el calendario)
+            <input type="date" id="nueva-fecha-dia" required value="${esc(calDia)}">
+          </label>
+          <div>
+            <span style="font-size:13px;color:var(--muted)">Elige una hora libre</span>
+            ${slotsHtml(calDia, calHora, c.id, "data-visita-hora")}
+          </div>
+          <div class="row-btns">
+            <button type="submit" class="btn ${esConfirmar ? "ok" : "primary"}" ${calHora ? "" : "disabled"}>${esConfirmar ? "Confirmar visita y avisar" : "Guardar nueva hora y avisar"}</button>
+            ${c.cuando ? `<button type="button" class="btn" data-accion="volver">Volver</button>` : `<button type="button" class="btn danger" data-accion="cancelar">Cancelar solicitud</button>`}
+          </div>
+        </form>`;
+    } else if (calModo === "cancelar") {
+      acciones = `
+        <form class="actions" id="form-accion">
+          <label>Motivo (opcional, lo recibe el cliente por Telegram)
+            <textarea id="motivo" maxlength="200" placeholder="Por ejemplo: agotamos la unidad de exhibición"></textarea>
+          </label>
+          <div class="row-btns">
+            <button type="submit" class="btn danger">Cancelar visita y avisar</button>
+            <button type="button" class="btn" data-accion="volver">Volver</button>
+          </div>
+        </form>`;
+    } else if (c.estado === "por_confirmar") {
+      const libre = c.cuando && cupoLibre(c.cuando, c.id);
+      acciones = `
+        <div class="row-btns">
+          ${libre ? `<button type="button" class="btn ok" data-accion="confirmar-directo">Confirmar hora pedida</button>` : ""}
+          <button type="button" class="btn primary" data-accion="horario">Elegir otra fecha u hora</button>
+          <button type="button" class="btn danger" data-accion="cancelar">Cancelar solicitud</button>
+        </div>`;
+    } else {
+      acciones = `
+        <div class="row-btns">
+          <button type="button" class="btn" data-accion="horario">Cambiar fecha u hora</button>
+          <button type="button" class="btn danger" data-accion="cancelar">Cancelar visita</button>
+        </div>`;
+    }
+
+    const msg = calMsg ? `<p class="result ${calMsg.ok ? "good" : "bad"}" role="status">${esc(calMsg.texto)}</p>` : "";
+    const motivoPrevio = $("motivo")?.value ?? "";
+    $("cal-side").innerHTML = `
+      <div class="visit-h">
+        <div>
+          <h2>${esc(c.cliente)}</h2>
+          <p class="sub">${esc(c.producto || "Producto sin identificar")}</p>
+        </div>
+        <span class="chip ${chipClase}">${estadoTexto(c)}</span>
+      </div>
+      <dl class="visit-facts">
+        <div><dt>Día y hora</dt><dd>${esc(cuando)}</dd></div>
+        <div><dt>Lo que pidió</dt><dd>${esc(c.propuesta || "Sin texto")}</dd></div>
+        ${c.motivo ? `<div><dt>Motivo de la cancelación</dt><dd>${esc(c.motivo)}</dd></div>` : ""}
+      </dl>
+      ${acciones}
+      ${msg}
+      <p class="hint"><button type="button" class="linkish" data-accion="cerrar">Volver al día</button></p>`;
+    if ($("motivo") && motivoPrevio) $("motivo").value = motivoPrevio;
+  }
+
+  async function accionCita(id, datos) {
+    const resp = await fetch(`/api/citas/${id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(datos),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) throw new Error(data.error || "No se pudo guardar el cambio.");
+    return data;
+  }
+
+  $("cal-side").addEventListener("change", e => {
+    if (e.target.id === "nueva-fecha-dia" && e.target.value) {
+      calDia = e.target.value;
+      const d = new Date(calDia + "T12:00:00");
+      calMes = new Date(d.getFullYear(), d.getMonth(), 1);
+      calHora = "";
+      renderCalendario();
+    } else if (e.target.id === "sel-pendiente-dia") {
+      diaPendienteSel = Number(e.target.value);
+      renderSide();
+    }
+  });
+
+  $("cal-side").addEventListener("click", async e => {
+    const slotVisita = e.target.closest("[data-visita-hora]");
+    if (slotVisita && !slotVisita.disabled) {
+      calHora = slotVisita.dataset.visitaHora;
+      renderSide();
+      return;
+    }
+    const slotDia = e.target.closest("[data-dia-hora]");
+    if (slotDia && !slotDia.disabled) {
+      calHora = slotDia.dataset.diaHora;
+      renderSide();
+      return;
+    }
+    const accion = e.target.closest("[data-accion]");
+    if (accion) {
+      const a = accion.dataset.accion;
+      calMsg = null;
+      if (a === "horario") {
+        const c = citaPorId(calCita);
+        calModo = "horario";
+        if (c?.cuando) {
+          calDia = c.cuando.slice(0, 10);
+          calHora = cupoLibre(c.cuando, c.id) ? c.cuando.slice(11, 16) : primeraHoraLibre(calDia, c.id);
+        } else {
+          calHora = primeraHoraLibre(calDia, c?.id);
+        }
+        renderCalendario();
+        return;
+      }
+      if (a === "cancelar") { calModo = "cancelar"; renderCalendario(); return; }
+      if (a === "volver") { calModo = null; renderCalendario(); return; }
+      if (a === "cerrar") { calCita = null; calModo = null; renderCalendario(); return; }
+      if (a === "confirmar-directo") {
+        const c = citaPorId(calCita);
+        if (!c) return;
+        accion.disabled = true;
+        try {
+          const data = await accionCita(c.id, { accion: "confirmar" });
+          calMsg = { texto: data.mensaje, ok: true };
+          calModo = null;
+          await load();
+        } catch (err) {
+          calMsg = { texto: err.message || String(err), ok: false };
+          accion.disabled = false;
+          renderCalendario();
+        }
+        return;
+      }
+      if (a === "confirmar-en-dia") {
+        const idElegido = Number($("sel-pendiente-dia")?.value || diaPendienteSel);
+        if (!idElegido || !calHora) return;
+        accion.disabled = true;
+        try {
+          const data = await accionCita(idElegido, { accion: "confirmar", cuando: `${calDia}T${calHora}` });
+          calCita = idElegido;
+          calModo = null;
+          calMsg = { texto: data.mensaje, ok: true };
+          await load();
+        } catch (err) {
+          calMsg = { texto: err.message || String(err), ok: false };
+          accion.disabled = false;
+          renderSide();
+        }
+        return;
+      }
+    }
+    const cita = e.target.closest("[data-cita]");
+    if (cita) {
+      const c = citaPorId(Number(cita.dataset.cita));
+      if (c) abrirCitaEnCalendario(c, null);
+    }
+  });
+
+  $("cal-side").addEventListener("submit", async e => {
+    e.preventDefault();
+    const c = citaPorId(calCita);
+    if (!c) return;
+    const boton = e.target.querySelector("button[type=submit]");
+    boton.disabled = true;
+    try {
+      if (calModo === "cancelar") {
+        const motivo = $("motivo").value.trim();
+        const data = await accionCita(c.id, { accion: "cancelar", motivo });
+        calMsg = { texto: data.mensaje, ok: true };
+      } else {
+        if (!calDia || !calHora) throw new Error("Elige día y hora libres.");
+        const accionNombre = c.estado === "por_confirmar" ? "confirmar" : "aplazar";
+        const data = await accionCita(c.id, { accion: accionNombre, cuando: `${calDia}T${calHora}` });
+        calMsg = { texto: data.mensaje, ok: true };
+      }
+      calModo = null;
+      await load();
+    } catch (err) {
+      calMsg = { texto: err.message || String(err), ok: false };
+      boton.disabled = false;
+      renderCalendario();
+    }
+  });
+
+  $("cal-prev").addEventListener("click", () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() - 1, 1); renderCalendario(); });
+  $("cal-next").addEventListener("click", () => { calMes = new Date(calMes.getFullYear(), calMes.getMonth() + 1, 1); renderCalendario(); });
+  $("cal-hoy").addEventListener("click", () => {
+    calMes = new Date(hoyDate.getFullYear(), hoyDate.getMonth(), 1);
+    calDia = dayKey(hoyDate);
+    calCita = null; calModo = null; calMsg = null;
+    renderCalendario();
+  });
+  $("cal-grid").addEventListener("click", e => {
+    const ev = e.target.closest("[data-cita]");
+    if (ev) {
+      const c = citaPorId(Number(ev.dataset.cita));
+      if (c) abrirCitaEnCalendario(c, null);
+      return;
+    }
+    const cel = e.target.closest("[data-dia]");
+    if (cel) {
+      calDia = cel.dataset.dia;
+      calMsg = null;
+      const citaAbierta = calCita !== null ? citaPorId(calCita) : null;
+      // Si está eligiendo fecha/hora para una visita abierta, cambiar de día conserva la visita abierta
+      if (citaAbierta && (calModo === "horario" || (citaAbierta.estado === "por_confirmar" && !citaAbierta.cuando))) {
+        calHora = primeraHoraLibre(calDia, citaAbierta.id);
+      } else {
+        calCita = null;
+        calModo = null;
+        calHora = "";
+      }
+      renderCalendario();
+    }
+  });
+  $("cal-sin-fecha").addEventListener("click", e => {
+    const b = e.target.closest("[data-cita]");
+    if (!b) return;
+    const c = citaPorId(Number(b.dataset.cita));
+    if (c) abrirCitaEnCalendario(c, "horario");
+  });
+
+  // ---------- Indicadores ----------
+  function renderIndicadores() {
+    const i = board.indicadores;
+    const per = PERIOD_TEXT[board.periodo];
+    const pct = i.mensajes ? Math.round(i.automaticas / i.mensajes * 100) : 0;
+    const enAsesor = board.por_intencion.filter(f => f.asesor).reduce((s, f) => s + f.total, 0);
+    const pctAsesor = i.mensajes ? Math.round(enAsesor / i.mensajes * 100) : 0;
+    const ahorro = board.ahorro;
+    $("lede-indicadores").textContent = `Lo que pasó ${per} con los mensajes que llegaron al asistente.`;
+
+    if (!i.mensajes) {
+      $("indicadores-body").innerHTML = `
+        <div class="empty">
+          <h2>Todavía no hay mensajes ${per}</h2>
+          <p>Escríbele al bot desde Telegram o elige otro periodo en el menú.</p>
+        </div>`;
+      return;
+    }
+    const max = Math.max(...board.por_intencion.map(f => f.total));
+    const seg = board.seguimiento;
+    const sinResp = board.sin_respuesta;
+
+    $("indicadores-body").innerHTML = `
+      <div class="ind-grid">
+        <div class="ind-col">
+          <div class="card">
+            <p class="big-sentence">El asistente respondió <b>${pct} %</b> de los mensajes sin ocupar a un asesor.</p>
+            <div class="split-bar" role="img" aria-label="${i.automaticas} resueltos por el asistente y ${enAsesor} que necesitaron un asesor">
+              <span class="a" style="width:${pct}%"></span><span class="h" style="width:${pctAsesor}%"></span>
+            </div>
+            <div class="legend">
+              <span><i style="background:var(--ok)"></i>${plural(i.automaticas, "resuelto", "resueltos")} por el asistente</span>
+              <span><i style="background:var(--high)"></i>${plural(enAsesor, "necesitó", "necesitaron")} a un asesor</span>
+              <span><i style="background:var(--line)"></i>sin intención clara</span>
+            </div>
+          </div>
+
+          <dl class="numbers">
+            <div><dt>Tiempo de asesor ahorrado</dt><dd>${duration(ahorro.minutos)}</dd></div>
+            <div><dt>Créditos aprobados detectados</dt><dd>${i.creditos_aprobados}</dd></div>
+            <div><dt>Clientes que escribieron</dt><dd>${i.conversaciones}</dd></div>
+            <div><dt>Mensajes recibidos</dt><dd>${i.mensajes}</dd></div>
+          </dl>
+          <p class="fine">Tiempo ahorrado estimado: ${ahorro.minutos_por_respuesta} min por consulta que resolvió el asistente. Es un supuesto, no un dato medido.</p>
+
+          <div class="card">
+            <h2>Qué pidieron los clientes</h2>
+            <p class="sub">Rojo: pasa a un asesor. Verde: lo resuelve el asistente o no pide nada.</p>
+            ${board.por_intencion.map(f => `
+              <div class="bar-row ${f.asesor ? "asesor" : ""}">
+                <span>${esc(f.etiqueta)}</span>
+                <span class="track"><i style="width:${Math.round(f.total / max * 100)}%"></i></span>
+                <span>${f.total}</span>
+              </div>`).join("")}
+          </div>
+
+          <div class="card">
+            <h2>Consultas resueltas fuera de la bandeja</h2>
+            <p class="sub">Preguntas frecuentes y trámites que el asistente resolvió automáticamente sin intervención humana.</p>
+            ${board.fuera_de_bandeja && board.fuera_de_bandeja.length ? `
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:12px;">
+                ${board.fuera_de_bandeja.map(f => `
+                  <span class="chip ok" style="font-size:13px; padding:6px 12px;">${esc(f.intencion === "otro" ? "Sin intención clara" : f.etiqueta)}: <strong>${f.total}</strong></span>
+                `).join("")}
+              </div>`
+              : `<p class="hint">No hay consultas fuera de la bandeja en este periodo.</p>`}
+          </div>
+        </div>
+
+        <div class="ind-col">
+          <div class="card">
+            <h2>Créditos para seguir</h2>
+            <p class="sub">Aprobados hace más de 24 horas sin gestionar ni nuevo mensaje del cliente.</p>
+            ${seg.length ? `<ul class="list-plain">${seg.map(s => `
+              <li>
+                <span class="who">${esc(s.cliente)}</span>
+                <span class="what">${esc(s.producto || "Producto sin identificar")}</span>
+                <span class="what">Hay que contactarlo directamente, sin contacto hace ${s.horas} h</span>
+              </li>`).join("")}</ul>`
+              : `<p class="hint">Ningún crédito aprobado lleva más de 24 horas sin contacto ${per}.</p>`}
+          </div>
+
+          <div class="card">
+            <h2>Preguntas que el asistente no entendió</h2>
+            <p class="sub">Cada una es una candidata para enseñarle al asistente.</p>
+            ${sinResp.length ? `<ul class="list-plain">${sinResp.map(s => `
+              <li>
+                <span class="who">${esc(s.cliente)} <span class="when">${ago(s.creado)}</span></span>
+                <p class="msg">“${esc(s.mensaje)}”</p>
+              </li>`).join("")}</ul>`
+              : `<p class="hint">Todos los mensajes ${per} tuvieron una intención clara.</p>`}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ---------- Datos ----------
+  // ---------- Gerencia: conversión, temperatura, ventas y atribución ----------
+  let gerenciaDatos = null;
+  const pesos = n => "$" + Math.round(n).toLocaleString("es-CO");
+  const TEMP_TXT = { caliente: "Calientes", tibio: "Tibios", frio: "Fríos" };
+  const ETAPA_TXT = { cotizacion: "Cotización", decision: "Decisión", compra: "Compra", cerrado: "Cerrado" };
+
+  async function cargarGerencia() {
+    try {
+      const resp = await fetch("/api/gerencia?periodo=" + encodeURIComponent(period), { cache: "no-store" });
+      if (!resp.ok) return;
+      gerenciaDatos = await resp.json();
+      renderGerencia();
+    } catch (e) { /* se reintenta en la próxima actualización */ }
+  }
+
+  function renderGerencia() {
+    const g = gerenciaDatos;
+    if (!g || $("view-gerencia").hidden && document.activeElement && document.activeElement.closest && document.activeElement.closest("#gerencia-body")) return;
+    const c = g.conversion;
+    const pct = Math.min(100, c.tasa / 20 * 100);          // la barra llega hasta el 20 %
+    const metaPos = c.meta / 20 * 100, basePos = c.base / 20 * 100;
+    const sobreMeta = c.tasa >= c.meta;
+    const mensaje = !c.chats ? "Todavía no hay clientes que escribieron en este periodo."
+      : sobreMeta ? "Ya se alcanzó la meta del hito obligatorio."
+      : `Faltan ${c.ventas_para_meta} ${c.ventas_para_meta === 1 ? "venta" : "ventas"} para llegar al ${c.meta} %.`;
+    const t = g.temperaturas, e = g.etapas;
+    const prevCliente = $("venta-cliente") ? $("venta-cliente").value : "";
+    const prevValor = $("venta-valor") ? $("venta-valor").value : "";
+    const prevProducto = $("venta-producto") ? $("venta-producto").value : "";
+    $("gerencia-body").innerHTML = `
+      <div class="ger-grid">
+        <div class="card">
+          <h2>Conversión</h2>
+          <p class="ger-big"><b>${c.tasa} %</b> <span>${c.ventas} ${c.ventas === 1 ? "venta" : "ventas"} de ${c.chats} ${c.chats === 1 ? "cliente que escribió" : "clientes que escribieron"}</span></p>
+          <div class="conv-bar" role="img" aria-label="Conversión ${c.tasa} por ciento, meta ${c.meta} por ciento">
+            <i class="${sobreMeta ? "ok" : ""}" style="width:${pct}%"></i>
+            <u style="left:${basePos}%" title="Base actual ${c.base} %"></u>
+            <u class="meta" style="left:${metaPos}%" title="Meta ${c.meta} %"></u>
+          </div>
+          <p class="fine">Base actual ${c.base} % · Meta de la Fase 1 ${c.meta} %. ${mensaje}</p>
+          <p class="fine">Valor vendido: <strong>${pesos(c.valor)}</strong></p>
+        </div>
+
+        <div class="card">
+          <h2>Temperatura de los clientes</h2>
+          <div class="temps">
+            <div class="temp caliente"><b>${t.caliente}</b><span>${TEMP_TXT.caliente}</span></div>
+            <div class="temp tibio"><b>${t.tibio}</b><span>${TEMP_TXT.tibio}</span></div>
+            <div class="temp frio"><b>${t.frio}</b><span>${TEMP_TXT.frio}</span></div>
+          </div>
+          <p class="fine">Etapa: ${["cotizacion", "decision", "compra", "cerrado"].map(k => `${ETAPA_TXT[k]} ${e[k] || 0}`).join(" · ")}</p>
+        </div>
+
+        <div class="card">
+          <h2>Registrar venta cerrada</h2>
+          <p class="sub">Cuando una venta se factura en caja, regístrala aquí para medir la conversión.</p>
+          <form class="ger-form" id="form-venta">
+            <label>Cliente
+              <select id="venta-cliente" required>
+                <option value="">Elige un cliente</option>
+                ${g.clientes.map(k => `<option value="${esc(k.chat_id)}">${esc(k.cliente || "Cliente")}${k.producto ? " · " + esc(k.producto) : ""}</option>`).join("")}
+              </select>
+            </label>
+            <label>Valor de la venta (pesos)
+              <input id="venta-valor" type="number" min="1" step="1000" required placeholder="2890000">
+            </label>
+            <label>Producto (opcional)
+              <input id="venta-producto" type="text" maxlength="80" placeholder="iPhone 13 128GB">
+            </label>
+            <button class="btn primary" type="submit">Registrar venta</button>
+            <p class="result" id="venta-msg" role="status"></p>
+          </form>
+        </div>
+
+        <div class="card ger-wide">
+          <h2>De dónde vienen las ventas</h2>
+          <p class="sub">Cada campaña se mide con el enlace del anuncio. Anota lo que costó para ver el costo por venta.</p>
+          ${g.atribucion.length ? `<div class="ger-tabla">
+            <div class="ger-fila ger-cab"><span>Campaña</span><span>Chats</span><span>Ventas</span><span>Conversión</span><span>Costo (pesos)</span><span>Costo por venta</span></div>
+            ${g.atribucion.map(a => `<div class="ger-fila">
+              <span>${esc(a.campana)}</span><span>${a.chats}</span><span>${a.ventas}</span><span>${a.conversion} %</span>
+              <span><input class="costo-campana" type="number" min="0" step="1000" value="${a.costo || ""}" data-campana="${esc(a.campana)}" placeholder="0" aria-label="Costo de ${esc(a.campana)}"></span>
+              <span>${a.cac ? pesos(a.cac) : "—"}</span></div>`).join("")}
+          </div>` : `<p class="hint">Todavía no hay campañas. Un cliente que llega por un enlace con campaña, por ejemplo t.me/…?start=campana_marzo, queda registrado aquí.</p>`}
+        </div>
+
+        <div class="card ger-wide">
+          <h2>Ventas recientes</h2>
+          ${g.ventas_recientes.length ? `<ul class="list-plain">${g.ventas_recientes.map(v => `
+            <li><span class="who">${esc(v.cliente || "Cliente")} · ${pesos(v.valor)}</span>
+            <span class="what">${esc(v.producto || "Producto sin indicar")} · ${esc(v.origen || "directo")} · ${ago(v.creado)}</span></li>`).join("")}</ul>`
+            : `<p class="hint">Todavía no hay ventas registradas en este periodo.</p>`}
+        </div>
+      </div>`;
+    if (prevCliente) $("venta-cliente").value = prevCliente;
+    if (prevValor) $("venta-valor").value = prevValor;
+    if (prevProducto) $("venta-producto").value = prevProducto;
+  }
+
+  document.addEventListener("submit", async ev => {
+    if (ev.target.id !== "form-venta") return;
+    ev.preventDefault();
+    const msg = $("venta-msg");
+    try {
+      const resp = await fetch("/api/ventas", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: $("venta-cliente").value, valor: Number($("venta-valor").value), producto: $("venta-producto").value }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || "No se pudo registrar la venta.");
+      $("venta-valor").value = ""; $("venta-producto").value = ""; $("venta-cliente").value = "";
+      await cargarGerencia();
+      $("venta-msg").textContent = data.mensaje; $("venta-msg").className = "result good";
+    } catch (err) { msg.textContent = err.message; msg.className = "result bad"; }
+  });
+
+  document.addEventListener("change", async ev => {
+    const input = ev.target.closest && ev.target.closest(".costo-campana");
+    if (!input) return;
+    try {
+      const resp = await fetch("/api/campanas/" + encodeURIComponent(input.dataset.campana), {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ costo: Number(input.value || 0) }),
+      });
+      if (resp.ok) await cargarGerencia();
+    } catch (err) { /* sin conexión: se reintenta al editar de nuevo */ }
+  });
+
+  function renderAll() {
+    const nb = board.bandeja.length;
+    const nd = board.indicadores.creditos_por_contactar ?? (board.creditos || []).length;
+    $("n-bandeja").textContent = nb;
+    $("n-bandeja").classList.toggle("hot", nb > 0);
+    $("n-creditos").textContent = nd;
+    $("n-creditos").classList.toggle("hot", nd > 0);
+    $("bot-dot").classList.toggle("on", board.bot_activo);
+    $("bot-text").textContent = board.bot_activo ? "Bot en marcha" : "Bot detenido: no responde a los clientes";
+    $("updated").textContent = "Actualizado a las " + new Date().toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" });
+    renderBandeja();
+    renderCreditos();
+    renderCalendario();
+    renderIndicadores();
+    cargarGerencia();
+  }
+
+  async function load() {
+    if (loading) return;
+    loading = true;
+    try {
+      const resp = await fetch("/api/tablero?periodo=" + encodeURIComponent(period), { cache: "no-store" });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || "respuesta " + resp.status);
+      const ids = new Set(data.bandeja.map(c => c.chat_id));
+      fresh = known ? new Set([...ids].filter(id => !known.has(id))) : new Set();
+      known = ids;
+      board = data;
+      $("error").hidden = true;
+      renderAll();
+    } catch (e) {
+      $("error").hidden = false;
+      $("error").textContent = "No se pudieron leer los datos (" + (e.message || e) + "). Revisa que el dashboard siga corriendo con python3 dashboard.py y pulsa Actualizar ahora.";
+    } finally {
+      loading = false;
+    }
+  }
+
+  function connectLive() {
+    if (typeof EventSource === "undefined") return;
+    const es = new EventSource("/api/eventos");
+    es.addEventListener("cambio", () => { load(); });
+  }
+
+  $("refresh").addEventListener("click", load);
+  paintPeriod();
+  showView();
+  load();
+  connectLive();
+  setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>

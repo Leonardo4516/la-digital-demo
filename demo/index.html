@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Digital · Tablero comercial</title>
+<style>
+  :root {
+    --brand: #4a0a0a;
+    --brand-2: #7a1717;
+    --bg: #f6f3f2;
+    --card: #ffffff;
+    --ink: #2a1c1c;
+    --muted: #7b6b6b;
+    --line: #e7dfdd;
+    --high: #b42318;
+    --high-bg: #fde8e6;
+    --med: #b54708;
+    --med-bg: #fef0e0;
+    --low: #475467;
+    --low-bg: #eef0f3;
+    --ok: #067647;
+    --ok-bg: #e6f6ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1414; --card: #241c1c; --ink: #f3ebe9; --muted: #a89a98; --line: #3a2e2e;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1a1414; --card: #241c1c; --ink: #f3ebe9; --muted: #a89a98; --line: #3a2e2e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--brand); color: #fff; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 700; }
+  header small { opacity: .8; }
+  nav { display: flex; gap: 6px; }
+  nav button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  nav button.active { background: #fff; color: var(--brand); }
+  main { padding: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .kpi .v { font-size: 26px; font-weight: 700; }
+  .kpi .l { color: var(--muted); font-size: 13px; }
+  .inbox { display: grid; grid-template-columns: 340px 1fr 300px; gap: 12px; height: calc(100vh - 230px); min-height: 480px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+  .panel-h { padding: 10px 14px; border-bottom: 1px solid var(--line); font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .list { overflow-y: auto; flex: 1; }
+  .item { padding: 10px 14px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .item:hover { background: var(--bg); }
+  .item.sel { background: var(--bg); box-shadow: inset 3px 0 0 var(--brand-2); }
+  .item .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .item .name { font-weight: 600; font-size: 14px; }
+  .item .prev { color: var(--muted); font-size: 13px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+  .p1 { background: var(--high-bg); color: var(--high); }
+  .p2 { background: var(--med-bg); color: var(--med); }
+  .p3 { background: var(--low-bg); color: var(--low); }
+  .bot { background: var(--ok-bg); color: var(--ok); }
+  .chat { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 75%; padding: 8px 12px; border-radius: 12px; font-size: 14px; line-height: 1.4; }
+  .msg.in { background: var(--bg); align-self: flex-start; border: 1px solid var(--line); }
+  .msg.out { background: var(--brand); color: #fff; align-self: flex-end; }
+  .msg.bot-out { background: var(--ok-bg); color: var(--ink); align-self: flex-end; border: 1px dashed var(--ok); }
+  .msg small { display: block; opacity: .7; font-size: 11px; margin-bottom: 2px; }
+  .composer { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+  textarea, input { font: inherit; }
+  textarea { flex: 1; resize: vertical; min-height: 60px; padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  button.primary { background: var(--brand); color: #fff; border: 0; padding: 10px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  button.primary:hover { background: var(--brand-2); }
+  button.ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .side { padding: 14px; font-size: 14px; overflow-y: auto; }
+  .side h4 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .side h4:first-child { margin-top: 0; }
+  .summary { background: var(--bg); border-radius: 8px; padding: 10px; line-height: 1.5; }
+  .score { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .score div { height: 100%; background: var(--brand-2); }
+  .empty { color: var(--muted); padding: 30px; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+  .rec-wrap { display: grid; grid-template-columns: 1fr 360px; gap: 12px; }
+  .draft { display: flex; flex-direction: column; gap: 8px; }
+  .notice { background: var(--med-bg); color: var(--med); padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+  .hidden { display: none !important; }
+  @media (max-width: 1000px) {
+    .inbox, .rec-wrap { grid-template-columns: 1fr; height: auto; }
+    .list { max-height: 300px; }
+    .chat { min-height: 360px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>La Digital · Tablero comercial</h1>
+    <small>Demo con datos ficticios · Cabecera, Bucaramanga</small>
+  </div>
+  <nav>
+    <button id="tab-inbox" class="active">Bandeja</button>
+    <button id="tab-rec">Recuperación de créditos</button>
+    <button id="tab-dash">Indicadores</button>
+  </nav>
+</header>
+
+<main>
+  <!-- BANDEJA -->
+  <section id="view-inbox">
+    <div class="kpis" id="kpis-inbox"></div>
+    <div class="inbox">
+      <div class="panel">
+        <div class="panel-h"><span>Cola priorizada</span><span id="count" class="tag low"></span></div>
+        <div class="list" id="list"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><span id="chat-title">Selecciona una conversación</span><span id="chat-owner"></span></div>
+        <div class="chat" id="chat"><div class="empty">Elige una conversación de la cola para verla.</div></div>
+        <div class="composer hidden" id="composer">
+          <textarea id="reply" placeholder="Escribe tu respuesta. Solo el asesor envía mensajes de venta."></textarea>
+          <button class="primary" id="send">Enviar</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-h">Resumen para el asesor</div>
+        <div class="side" id="side"><div class="empty">Sin conversación seleccionada.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RECUPERACIÓN -->
+  <section id="view-rec" class="hidden">
+    <div class="notice">Los borradores los genera el sistema y los revisa el asesor antes de enviar. Ningún mensaje sale sin aprobación humana.</div>
+    <div class="rec-wrap">
+      <div class="panel">
+        <div class="panel-h"><span>Créditos aprobados sin avance</span><span id="rec-count" class="tag p1"></span></div>
+        <div class="list" style="max-height:620px"><table>
+          <thead><tr><th>Cliente</th><th>Producto</th><th>Sin contacto</th><th>Estado</th></tr></thead>
+          <tbody id="rec-body"></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h">Borrador de seguimiento</div>
+        <div class="side draft" id="draft-box"><div class="empty">Selecciona un cliente para generar el borrador.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INDICADORES -->
+  <section id="view-dash" class="hidden">
+    <div class="notice">Los indicadores son simulados a partir de los datos de muestra. Sirven para mostrar la lógica del tablero, no resultados reales.</div>
+    <div class="kpis" id="kpis-dash"></div>
+    <div class="panel" style="padding:14px">
+      <h4 style="margin:0 0 10px">Carga por tipo de intención</h4>
+      <div id="bars"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  // ---------- Datos ficticios ----------
+  const CATALOG = [
+    { p: "iPhone 13 128GB", price: 2890000, stock: 4, cuota: 129000 },
+    { p: "Samsung Galaxy A35", price: 1190000, stock: 9, cuota: 58000 },
+    { p: "Xiaomi Redmi Note 13", price: 879000, stock: 12, cuota: 43000 },
+    { p: "MacBook Air M2", price: 4390000, stock: 2, cuota: 205000 },
+    { p: "Lenovo IdeaPad 15", price: 2190000, stock: 5, cuota: 104000 },
+    { p: "HP 14 Ryzen 5", price: 1890000, stock: 0, cuota: 89000 },
+    { p: "iPad 10 generación", price: 2190000, stock: 3, cuota: 104000 },
+    { p: "Motorola G84", price: 929000, stock: 8, cuota: 45000 }
+  ];
+  const NAMES = ["Laura Gómez","Andrés Pérez","Camila Rojas","Julián Ortiz","Valentina Cruz","Mateo Salazar","Daniela Peña","Sebastián Mora","Paula Restrepo","Felipe Duarte","Natalia Quintero","Santiago Vargas","Sofía Acevedo","Jorge Molina","Mariana Lozano","Diego Ariza","Isabella Téllez","Carlos Niño","Juliana Pardo","Esteban Ramírez","Lucía Suárez","Miguel Ángel Ruiz","Ana Sofía Beltrán","David Fonseca","Gabriela Londoño","Tomás Caballero","Melissa Forero","Oscar Guerrero","Carolina Ávila","Rafael Sánchez"];
+
+  // Generador determinista para que la demo siempre muestre los mismos datos
+  let seed = 20261130;
+  const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pick = arr => arr[Math.floor(rnd() * arr.length)];
+  const fmt = n => "$" + n.toLocaleString("es-CO");
+
+  // Intenciones. prioridad: 1 alta, 2 media, 3 baja. bot: si lo responde el asistente
+  const INTENTS = {
+    consulta_precio:   { label: "Consulta de precio",    prio: 3, bot: true,  prob: 0.10, stage: "Exploración" },
+    disponibilidad:    { label: "Disponibilidad",        prio: 3, bot: true,  prob: 0.15, stage: "Exploración" },
+    credito_consulta:  { label: "Consulta de crédito",   prio: 2, bot: false, prob: 0.45, stage: "Interés" },
+    compra_directa:    { label: "Intención de compra",   prio: 1, bot: false, prob: 0.75, stage: "Negociación" },
+    credito_aprobado:  { label: "Crédito aprobado",      prio: 1, bot: false, prob: 0.80, stage: "Crédito aprobado" },
+    soporte:           { label: "Garantía / soporte",    prio: 2, bot: false, prob: 0.05, stage: "Postventa" }
+  };
+
+  const CONVS = [];
+  function buildMessages(intent, client, product) {
+    const m = [];
+    const ask = {
+      consulta_precio: `Hola, ¿cuánto cuesta el ${product}?`,
+      disponibilidad: `¿Tienen el ${product} disponible?`,
+      credito_consulta: `Hola, quiero financiar el ${product}, ¿qué requisitos piden?`,
+      compra_directa: `Quiero comprar el ${product} hoy, ¿me lo reservan?`,
+      credito_aprobado: `Hola, ya me aprobaron el crédito para el ${product}. ¿Cómo sigo?`,
+      soporte: `Compré el ${product} y tiene una falla, ¿cómo hago la garantía?`
+    }[intent];
+    m.push({ from: "in", text: ask, at: 0 });
+    return m;
+  }
+
+  // Asistente: respuestas automáticas solo para FAQs
+  function botReply(intent, item) {
+    if (intent === "consulta_precio") return `Hola, el ${item.p} está en ${fmt(item.price)} de contado o desde ${fmt(item.cuota)} al mes con crédito. ¿Te cuento los requisitos?`;
+    if (intent === "disponibilidad") return item.stock > 0 ? `Sí, tenemos ${item.stock} unidades disponibles de ${item.p}. ¿Te la reservamos?` : `Por ahora no tenemos ${item.p} en stock. Un asesor te escribe con alternativas.`;
+    return null;
+  }
+
+  const TOTAL = 100;
+  for (let i = 0; i < TOTAL; i++) {
+    // Mezcla de intenciones: muchas FAQs, algunas oportunidades
+    const r = rnd();
+    let intent;
+    if (r < 0.30) intent = "consulta_precio";
+    else if (r < 0.45) intent = "disponibilidad";
+    else if (r < 0.58) intent = "credito_consulta";
+    else if (r < 0.70) intent = "compra_directa";
+    else if (r < 0.80) intent = "credito_aprobado";
+    else if (r < 0.90) intent = "soporte";
+    else intent = "consulta_precio";
+
+    const item = pick(CATALOG);
+    const name = NAMES[i % NAMES.length] + (i >= NAMES.length ? " " + (i + 1) : "");
+    const cfg = INTENTS[intent];
+    const bot = cfg.bot && (intent !== "disponibilidad" || item.stock > 0 || true);
+    const conv = {
+      id: "c" + (i + 1),
+      client: name,
+      phone: "+57 3" + String(10 + i).padStart(2, "0") + " " + String(100000 + Math.floor(rnd() * 899999)),
+      product: item.p,
+      item,
+      intent,
+      prio: cfg.prio,
+      prob: Math.round((cfg.prob + (rnd() - 0.5) * 0.1) * 100),
+      stage: cfg.stage,
+      waitMin: Math.floor(rnd() * 240) + 1,
+      messages: buildMessages(intent, name, item.p),
+      owner: bot ? "Asistente" : null,
+      status: bot ? "Resuelto por asistente" : "Pendiente de asesor",
+      recovered: false,
+      scheduled: false
+    };
+    if (bot) {
+      const rep = botReply(intent, item);
+      if (rep) conv.messages.push({ from: "bot", text: rep, at: 1 });
+    }
+    // Crédito aprobado ya tiene tiempo sin contacto para el caso de recuperación
+    if (intent === "credito_aprobado") conv.waitMin = 60 * (20 + Math.floor(rnd() * 60));
+    CONVS.push(conv);
+  }
+
+  // 20 créditos aprobados sin avance (para la pestaña de recuperación)
+  const RECOV_NAMES = NAMES.slice(0, 20);
+  const RECOV = RECOV_NAMES.map((n, i) => ({
+    id: "r" + (i + 1),
+    client: n,
+    phone: "+57 3" + String(50 + i).padStart(2, "0") + " " + String(200000 + i * 137).padStart(6, "0"),
+    product: CATALOG[i % CATALOG.length].p,
+    item: CATALOG[i % CATALOG.length],
+    hoursSince: 26 + ((i * 7) % 70),
+    status: "Sin avance",
+    done: false
+  }));
+
+  // Prioridad: intención + probabilidad + tiempo de espera
+  const score = c => c.prio === 1 ? 300 + c.prob + Math.min(c.waitMin / 10, 40) : c.prio === 2 ? 150 + c.prob + Math.min(c.waitMin / 10, 40) : 40 + c.prob + Math.min(c.waitMin / 10, 40);
+  const humanQueue = () => CONVS.filter(c => !c.owner || c.owner === "Pendiente").slice().sort((a, b) => score(b) - score(a));
+
+  // ---------- Vistas ----------
+  const $ = id => document.getElementById(id);
+  let selected = null;
+
+  function prioTag(p) {
+    return p === 1 ? '<span class="tag p1">Alta</span>' : p === 2 ? '<span class="tag p2">Media</span>' : '<span class="tag p3">Baja</span>';
+  }
+  function kpiBox(v, l) { return `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`; }
+
+  function renderKpisInbox() {
+    const human = CONVS.filter(c => !c.owner).length;
+    const bot = CONVS.filter(c => c.owner === "Asistente").length;
+    const high = CONVS.filter(c => !c.owner && c.prio === 1).length;
+    const pct = Math.round(bot / TOTAL * 100);
+    $("kpis-inbox").innerHTML =
+      kpiBox(TOTAL, "Conversaciones de hoy") +
+      kpiBox(bot, `Resueltas por asistente (${pct}%)`) +
+      kpiBox(human, "Esperando asesor") +
+      kpiBox(high, "Prioridad alta (crédito / compra)");
+  }
+
+  function renderList() {
+    const q = humanQueue();
+    $("count").textContent = q.length + " en cola";
+    $("list").innerHTML = q.map(c => `
+      <div class="item ${selected && selected.id === c.id ? "sel" : ""}" data-id="${c.id}">
+        <div class="row"><span class="name">${c.client}</span>${prioTag(c.prio)}</div>
+        <div class="prev">${INTENTS[c.intent].label} · ${c.product}</div>
+        <div class="row" style="margin-top:4px"><span style="font-size:12px;color:var(--muted)">Espera ${fmtWait(c.waitMin)}</span><span style="font-size:12px;color:var(--muted)">Prob. ${c.prob}%</span></div>
+      </div>`).join("") || '<div class="empty">Cola vacía. Buen trabajo.</div>';
+  }
+
+  function fmtWait(min) {
+    if (min < 60) return min + " min";
+    if (min < 1440) return Math.floor(min / 60) + " h";
+    return Math.floor(min / 1440) + " d";
+  }
+
+  function renderChat(c) {
+    $("chat-title").textContent = c.client + " · " + c.phone;
+    $("chat-owner").innerHTML = c.owner === "Asistente" ? '<span class="tag bot">Asistente</span>' : (c.owner ? `<span class="tag bot">Asesor</span>` : '<span class="tag p2">Sin asignar</span>');
+    $("chat").innerHTML = c.messages.map(m => {
+      const cls = m.from === "in" ? "in" : m.from === "bot" ? "bot-out" : "out";
+      const who = m.from === "in" ? "Cliente" : m.from === "bot" ? "Asistente (automático)" : "Asesor";
+      return `<div class="msg ${cls}"><small>${who}</small>${escapeHtml(m.text)}</div>`;
+    }).join("");
+    $("chat").scrollTop = $("chat").scrollHeight;
+    $("composer").classList.toggle("hidden", c.owner === "Asistente");
+  }
+
+  function renderSide(c) {
+    const it = c.item;
+    const fresh = c.waitMin <= 1440;
+    $("side").innerHTML = `
+      <h4>Intención detectada</h4>
+      <div>${INTENTS[c.intent].label} ${prioTag(c.prio)}</div>
+      <h4>Probabilidad de cierre</h4>
+      <div class="score"><div style="width:${c.prob}%"></div></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:4px">${c.prob}% estimado</div>
+      <h4>Resumen</h4>
+      <div class="summary">${summaryText(c)}</div>
+      <h4>Etapa</h4>
+      <div>${c.stage}</div>
+      <h4>Producto</h4>
+      <div>${c.product} · ${fmt(it.price)}</div>
+      <div style="font-size:13px;color:var(--muted)">Stock: ${it.stock} unidades · Cuota desde ${fmt(it.cuota)}</div>
+      <h4>Estado</h4>
+      <div>${c.status}</div>
+      <h4>Espera sin respuesta</h4>
+      <div>${fmtWait(c.waitMin)}${fresh ? "" : " (fuera de ventana de atención)"}</div>
+      ${c.intent === "credito_aprobado" && !c.scheduled ? `<div style="margin-top:12px"><button class="ghost" data-goto="rec">Ir a recuperación</button></div>` : ""}
+    `;
+  }
+
+  function summaryText(c) {
+    const base = {
+      consulta_precio: "Pregunta por precio. El asistente respondió con precio de contado y cuota.",
+      disponibilidad: "Pregunta por disponibilidad. El asistente respondió con stock actual.",
+      credito_consulta: "Quiere financiar el producto y pregunta por requisitos. Requiere asesor para revisar su perfil.",
+      compra_directa: "Quiere comprar hoy y pide reserva. Alta intención. Responder pronto.",
+      credito_aprobado: "Su crédito fue aprobado y no ha avanzado a la compra. Oportunidad de cierre: contactar con prioridad.",
+      soporte: "Reporta falla en producto comprado. Asignar a postventa."
+    }[c.intent];
+    return base + (c.scheduled ? " Cierre programado." : "");
+  }
+
+  function escapeHtml(s) { return s.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])); }
+
+  function selectConv(id) {
+    selected = CONVS.find(c => c.id === id);
+    renderList();
+    renderChat(selected);
+    renderSide(selected);
+  }
+
+  $("list").addEventListener("click", e => {
+    const el = e.target.closest(".item");
+    if (el) selectConv(el.dataset.id);
+  });
+
+  $("side").addEventListener("click", e => {
+    if (e.target.dataset.goto === "rec") showTab("rec");
+  });
+
+  $("send").addEventListener("click", () => {
+    const text = $("reply").value.trim();
+    if (!text || !selected) return;
+    selected.messages.push({ from: "out", text, at: 2 });
+    selected.owner = "Asesor";
+    selected.status = "Respondido por asesor";
+    $("reply").value = "";
+    renderList(); renderChat(selected); renderSide(selected); renderKpisInbox();
+  });
+
+  // ---------- Recuperación ----------
+  function renderRec() {
+    const pending = RECOV.filter(r => !r.done).length;
+    $("rec-count").textContent = pending + " pendientes";
+    $("rec-body").innerHTML = RECOV.map(r => `
+      <tr data-rid="${r.id}" style="cursor:pointer;${r.done ? "opacity:.5" : ""}">
+        <td><strong>${r.client}</strong><div style="color:var(--muted);font-size:12px">${r.phone}</div></td>
+        <td>${r.product}</td>
+        <td>${r.hoursSince} h</td>
+        <td>${r.done ? '<span class="tag bot">Cierre programado</span>' : '<span class="tag p1">Sin avance</span>'}</td>
+      </tr>`).join("");
+  }
+
+  let recSel = null;
+  $("rec-body").addEventListener("click", e => {
+    const tr = e.target.closest("tr");
+    if (!tr) return;
+    recSel = RECOV.find(r => r.id === tr.dataset.rid);
+    renderDraft();
+  });
+
+  function buildDraft(r) {
+    return `Hola ${r.client.split(" ")[0]}, te escribe el equipo de La Digital en Cabecera. Tu crédito para el ${r.product} ya quedó aprobado y te quedan pendientes solo los últimos pasos. ¿Te queda bien que un asesor te llame hoy para coordinar la entrega? Si te es más fácil, dime una hora y lo agendamos. ¡Gracias por confiar en nosotros!`;
+  }
+
+  function renderDraft() {
+    const r = recSel;
+    if (!r) return;
+    $("draft-box").innerHTML = `
+      <div><strong>${r.client}</strong> · ${r.product}</div>
+      <div style="font-size:13px;color:var(--muted)">Sin contacto hace ${r.hoursSince} h. Borrador generado por el sistema.</div>
+      <textarea id="draft-text" style="min-height:160px">${buildDraft(r)}</textarea>
+      <div style="font-size:12px;color:var(--muted)">Revisa y ajusta el texto. Solo se envía con tu aprobación.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="primary" id="approve" ${r.done ? "disabled" : ""}>${r.done ? "Ya enviado" : "Aprobar y enviar"}</button>
+        <button class="ghost" id="regen">Regenerar</button>
+      </div>`;
+  }
+
+  $("draft-box").addEventListener("click", e => {
+    if (!recSel) return;
+    if (e.target.id === "regen") renderDraft();
+    if (e.target.id === "approve" && !recSel.done) {
+      recSel.done = true;
+      const conv = CONVS.find(c => c.intent === "credito_aprobado" && c.client === recSel.client);
+      if (conv) { conv.scheduled = true; conv.stage = "Cierre programado"; conv.messages.push({ from: "out", text: $("draft-text").value, at: 3 }); conv.owner = "Asesor"; conv.status = "Cierre programado"; }
+      renderRec(); renderDraft(); renderKpisInbox();
+    }
+  });
+
+  // ---------- Indicadores ----------
+  function renderDash() {
+    const bot = CONVS.filter(c => c.owner === "Asistente").length;
+    const sched = RECOV.filter(r => r.done).length + CONVS.filter(c => c.scheduled && c.intent !== "credito_aprobado").length;
+    const recovered = RECOV.filter(r => r.done).length;
+    const hot = CONVS.filter(c => !c.owner && c.prio === 1).length;
+    $("kpis-dash").innerHTML =
+      kpiBox(Math.round(bot / TOTAL * 100) + "%", "Atendidas sin asesor") +
+      kpiBox("≈ 2 min", "Primera respuesta con cola priorizada (simulado)") +
+      kpiBox("≈ 14 min", "Primera respuesta sin priorizar (referencia)") +
+      kpiBox(recovered, "Créditos recuperados en la demo") +
+      kpiBox(hot, "Oportunidades de alta prioridad abiertas");
+    const counts = {};
+    CONVS.forEach(c => counts[c.intent] = (counts[c.intent] || 0) + 1);
+    const max = Math.max(...Object.values(counts));
+    $("bars").innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `
+      <div style="display:grid;grid-template-columns:200px 1fr 40px;gap:10px;align-items:center;margin:6px 0">
+        <span>${INTENTS[k].label}</span>
+        <div class="score"><div style="width:${v / max * 100}%"></div></div>
+        <span style="text-align:right">${v}</span>
+      </div>`).join("");
+  }
+
+  // ---------- Navegación ----------
+  function showTab(name) {
+    ["inbox", "rec", "dash"].forEach(t => {
+      $("view-" + t).classList.toggle("hidden", t !== name);
+      $("tab-" + t).classList.toggle("active", t === name);
+    });
+    if (name === "rec") renderRec();
+    if (name === "dash") renderDash();
+  }
+  $("tab-inbox").onclick = () => showTab("inbox");
+  $("tab-rec").onclick = () => showTab("rec");
+  $("tab-dash").onclick = () => showTab("dash");
+
+  // Arranque
+  renderKpisInbox();
+  renderList();
+  renderRec();
+  // Abre el caso de crédito aprobado de mayor prioridad para la demo
+  const top = humanQueue()[0];
+  if (top) selectConv(top.id);
+})();
+</script>
+</body>
+</html>

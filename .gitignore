@@ -1,0 +1,15 @@
+# Datos de clientes y respaldos: nunca se publican
+demo_telegram/data.sqlite
+demo_telegram/respaldos/
+*.sqlite
+*.sqlite-journal
+
+# Estado local de ejecución
+demo_telegram/bot.lock
+__pycache__/
+*.pyc
+*.log
+
+# Claves y configuración privada
+.env
+*.token
