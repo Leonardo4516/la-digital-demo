@@ -32,6 +32,34 @@ Este sistema resuelve el cuello de botella mediante una arquitectura en dos capa
 
 ---
 
+## 🎬 Demostración Audiovisual y Pitch
+
+Espacio dedicado para los videos de presentación y demostración del proyecto:
+
+<div align="center">
+
+### 1. Pitch Comercial y Solución del Reto (80 segundos)
+*Storytelling del cliente, cuellos de botella de atención en tienda y la meta de subir la conversión del 7 % al 12 %.*  
+*(Basado en el guion de producción: [Guion_Video_Google_Flow.md](Guion_Video_Google_Flow.md))*
+
+[![Ver Pitch Comercial](https://img.shields.io/badge/▶_Ver_Video-Pitch_Comercial_La_Digital_%2880s%29-E11D48?style=for-the-badge&logo=google&logoColor=white)](video/pitch_la_digital.mp4)
+
+> 📹 **Archivo de video:** [`video/pitch_la_digital.mp4`](video/pitch_la_digital.mp4) *(haz clic para ver o reproducir)*  
+> 🎙️ **Narración y voces:** Los audios originales por escena se encuentran en [`video/audio/`](video/audio/).
+
+---
+
+### 2. Recorrido Técnico del Sistema (Walkthrough en Vivo)
+*Demostración paso a paso: bot en Telegram, turnero en tiempo real, calendario de citas y panel de gerencia.*
+
+[![Ver Demo Técnica](https://img.shields.io/badge/▶_Ver_Video-Demo_Técnica_%26_Walkthrough-blue?style=for-the-badge&logo=youtube&logoColor=white)](video/demo_walkthrough.mp4)
+
+> 📹 **Archivo de video:** [`video/demo_walkthrough.mp4`](video/demo_walkthrough.mp4) *(haz clic para ver o reproducir)*
+
+</div>
+
+---
+
 ## 🚀 Guía de Ejecución Rápida (Para Evaluadores)
 
 El proyecto está diseñado para que **puedas evaluarlo de inmediato**, incluso sin configurar bots ni cuentas externas:
@@ -321,9 +349,15 @@ El diseño del proyecto prioriza **simplicidad radical**, **cero dependencias co
 ```text
 la-digital-demo/
 ├── README.md                      # Documentación maestra y onboarding (este archivo)
+├── iniciar.py                     # Lanzador interactivo en consola (menú [1-5])
+├── Guion_Video_Google_Flow.md      # Guion del pitch audiovisual (80 s, 8 escenas)
 ├── Plan_Proyecto_Reto.md           # Plan de arquitectura y fases del reto
 ├── Propuesta_Fase1_Actualizada.md # Respuestas técnicas y propuesta comercial
 ├── Pruebas_Finales.md              # Matriz de aseguramiento de calidad (QA)
+├── video/                         # Videos del proyecto y pistas de narración
+│   ├── README.md                  # Especificación de los videos
+│   ├── pitch_la_digital.mp4       # Video de pitch comercial (80 s)
+│   └── audio/                     # 8 pistas de locución (n1.mp3 a n8.mp3)
 ├── docs/
 │   └── screenshots/               # Capturas visuales del dashboard y flujos
 │       ├── dashboard_bandeja.png
