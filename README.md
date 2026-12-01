@@ -49,15 +49,6 @@ Espacio dedicado para los videos de presentación y demostración del proyecto:
 > 📹 **Archivo de video:** [`docs/La_Digital_presentacion.mp4`](docs/La_Digital_presentacion.mp4) *(haz clic para ver o reproducir)*  
 > 🎙️ **Narración:** voz femenina en español de Colombia, con escenas generadas en Google Flow.
 
----
-
-### 2. Recorrido Técnico del Sistema (Walkthrough en Vivo)
-*Demostración paso a paso: bot en Telegram, turnero en tiempo real, calendario de citas y panel de gerencia.*
-
-[![Ver Demo Técnica](https://img.shields.io/badge/▶_Ver_Video-Demo_Técnica_%26_Walkthrough-blue?style=for-the-badge&logo=youtube&logoColor=white)](video/demo_walkthrough.mp4)
-
-> 📹 **Archivo de video:** [`video/demo_walkthrough.mp4`](video/demo_walkthrough.mp4) *(haz clic para ver o reproducir)*
-
 </div>
 
 ---
