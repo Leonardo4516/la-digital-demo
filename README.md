@@ -38,14 +38,16 @@ Espacio dedicado para los videos de presentación y demostración del proyecto:
 
 <div align="center">
 
-### 1. Pitch Comercial y Solución del Reto (80 segundos)
+### 1. Pitch Comercial y Solución del Reto (1 minuto 38 segundos)
 *Storytelling del cliente, cuellos de botella de atención en tienda y la meta de subir la conversión del 7 % al 12 %.*  
 *(Basado en el guion de producción: [Guion_Video_Google_Flow.md](Guion_Video_Google_Flow.md))*
 
-[![Ver Pitch Comercial](https://img.shields.io/badge/▶_Ver_Video-Pitch_Comercial_La_Digital_%2880s%29-E11D48?style=for-the-badge&logo=google&logoColor=white)](video/pitch_la_digital.mp4)
+[![Ver Pitch Comercial](https://img.shields.io/badge/▶_Ver_Video-Pitch_Comercial_La_Digital_%281m38s%29-E11D48?style=for-the-badge&logo=google&logoColor=white)](docs/La_Digital_presentacion.mp4)
 
-> 📹 **Archivo de video:** [`video/pitch_la_digital.mp4`](video/pitch_la_digital.mp4) *(haz clic para ver o reproducir)*  
-> 🎙️ **Narración y voces:** Los audios originales por escena se encuentran en [`video/audio/`](video/audio/).
+<video src="docs/La_Digital_presentacion.mp4" controls width="720"></video>
+
+> 📹 **Archivo de video:** [`docs/La_Digital_presentacion.mp4`](docs/La_Digital_presentacion.mp4) *(haz clic para ver o reproducir)*  
+> 🎙️ **Narración:** voz femenina en español de Colombia, con escenas generadas en Google Flow.
 
 ---
 
