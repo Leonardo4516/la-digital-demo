@@ -15,3 +15,6 @@ __pycache__/
 # Claves y configuración privada
 .env
 *.token
+
+# Carpeta de trabajo del video (clips y audios intermedios; el video final está en docs/)
+video/
