@@ -32,32 +32,86 @@ Este sistema resuelve el cuello de botella mediante una arquitectura en dos capa
 
 ---
 
-## 🚀 Guía de Inicio Rápido "Paso a Paso" (Zero Friction Onboarding)
+## 🚀 Guía de Ejecución Rápida (Para Evaluadores)
 
-Sigue estos pasos sencillos para poner a funcionar el proyecto en tu máquina en menos de 2 minutos.
+El proyecto está diseñado para que **puedas evaluarlo de inmediato**, incluso sin configurar bots ni cuentas externas:
 
-### Prerrequisitos Mínimos
-- Tener instalado **Python 3.9** o superior en tu sistema.
-- Puedes verificar tu versión abriendo una terminal y escribiendo:
-  ```bash
-  python3 --version
-  ```
-  *(En Windows puedes usar `python --version`).*
+| ¿Qué deseas probar? | ¿Requiere tokens o Telegram? | ¿Cómo se ejecuta? | ¿Qué vas a ver? |
+|---|---|---|---|
+| **Opción A: Panel Web y Pruebas (Recomendado)** | **NO** (Cero tokens, cero configuración) | `python3 demo_telegram/dashboard.py` o `python3 iniciar.py` | Abre el panel en `http://127.0.0.1:8000` con Bandeja, Créditos, Calendario, Indicadores y Gerencia ya cargados. |
+| **Opción B: Flujo Completo con Telegram en Vivo** | **SÍ** (Toma 1 minuto con @BotFather) | `export TELEGRAM_BOT_TOKEN="tu_token"`<br>`python3 demo_telegram/bot.py` | Puedes chatear desde tu celular con el bot y ver cómo cada mensaje actualiza el panel web en tiempo real. |
 
 ---
 
-### Paso 0: Clonar el Repositorio e Instalar Dependencias
+### 🗺️ ¿Cómo interactúan los componentes al ejecutarse?
 
-Abre una terminal y clona el proyecto (o descárgalo en tu carpeta preferida):
+El proyecto consta de **dos procesos independientes** que se comunican a través de una base de datos local SQLite en modo WAL (lectura y escritura simultánea sin bloqueos de archivo):
+
+```text
+┌────────────────────────────────────────────────────────────────────────┐
+│                   TERMINAL 1: Panel Web Administrativo                 │
+│                 $ python3 demo_telegram/dashboard.py                   │
+│                                                                        │
+│       ➔ Abre tu navegador en: http://127.0.0.1:8000                     │
+│       ➔ Muestra Bandeja, Créditos, Calendario, Indicadores y Gerencia  │
+│       ➔ NO requiere tokens de Telegram ni claves de IA                 │
+└───────────────────────────────────┬────────────────────────────────────┘
+                                    │
+                  Lee y escribe en  │  demo_telegram/data.sqlite
+                                    │  (Modo SQLite WAL concurrente)
+                                    ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                   TERMINAL 2: Bot Asistente de Telegram                │
+│                 $ export TELEGRAM_BOT_TOKEN="tu_token"                 │
+│                 $ python3 demo_telegram/bot.py                         │
+│                                                                        │
+│       ➔ Escucha mensajes de clientes en Telegram                       │
+│       ➔ Clasifica intenciones, cotiza stock y agenda visitas           │
+│       ➔ Al recibir compra/crédito, actualiza el panel en tiempo real   │
+└────────────────────────────────────────────────────────────────────────┘
+```
+
+> [!TIP]
+> **¿Tienes poco tiempo para la evaluación?**
+> Solo ejecuta la **Terminal 1** (`python3 demo_telegram/dashboard.py`) y abre `http://127.0.0.1:8000`. Todo el panel ya contiene datos históricos precargados para que puedas navegar por cada sección sin necesidad de configurar Telegram.
+
+---
+
+### ⚡ Opción 0: Lanzador Rápido Todo-en-Uno (`iniciar.py`)
+
+Para máxima comodidad, el proyecto incluye un script interactivo en la raíz. Solo abre tu terminal y escribe:
+
+```bash
+python3 iniciar.py
+```
+*(En Windows: `python iniciar.py`)*
+
+Verás un menú directo en consola:
+```text
+=================================================================
+      LA DIGITAL · ASISTENTE COMERCIAL INTELIGENTE (DEMO)
+=================================================================
+1. Iniciar Panel Web (Dashboard en http://127.0.0.1:8000)
+2. Correr las 143 Pruebas Unitarias e Integración
+3. Ejecutar Prueba de Carga Masiva (200 clientes en 0.8 s)
+4. Iniciar Bot de Telegram (requiere TELEGRAM_BOT_TOKEN)
+5. Salir
+=================================================================
+```
+
+---
+
+### Paso a Paso Detallado: Clonar e Instalar
+
+#### 1. Prerrequisitos
+- Tener instalado **Python 3.9** o superior (`python3 --version` o `python --version` en Windows).
+
+#### 2. Clonar el Repositorio e Instalar Dependencias
+Abre una terminal y ejecuta:
 
 ```bash
 git clone https://github.com/Leonardo4516/la-digital-demo.git
 cd la-digital-demo
-```
-
-Instala las dependencias necesarias en un solo comando:
-
-```bash
 pip install -r demo_telegram/requirements.txt
 ```
 
@@ -66,7 +120,7 @@ pip install -r demo_telegram/requirements.txt
 
 ---
 
-### 🟢 Modo 1: Prueba Rápida Local (Sin Telegram ni tokens)
+### 🟢 Modo 1: Ejecutar el Panel Web (Sin Telegram ni tokens)
 
 ¿Quieres ver el sistema funcionando **inmediatamente** sin configurar bots, cuentas ni tokens externos? Este modo utiliza la base de datos precargada y ejecuta el panel comercial en tu navegador local.
 
